@@ -597,7 +597,7 @@
       const key = (localStorage.getItem(LS_API_KEY) || "").trim();
       const badge = document.getElementById("apiStatusBadge");
       if (key) {
-        const model = localStorage.getItem(LS_MODEL) || "gemini-2.5-flash";
+        const model = localStorage.getItem(LS_MODEL) || "gemini-3.5-flash-lite";
         badge.className = "api-badge ok";
         badge.textContent = `✅ API attiva (${model})`;
       } else {
@@ -608,7 +608,7 @@
 
     function openSettings() {
       document.getElementById("apiKeyInput").value = localStorage.getItem(LS_API_KEY) || "";
-      document.getElementById("modelSelect").value = localStorage.getItem(LS_MODEL) || "gemini-2.5-flash";
+      document.getElementById("modelSelect").value = localStorage.getItem(LS_MODEL) || "gemini-3.5-flash-lite";
       document.getElementById("settingsModal").classList.add("open");
     }
 
