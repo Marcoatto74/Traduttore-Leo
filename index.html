@@ -1,1072 +1,1644 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <title>Traduttore di Leo</title>
-  <style>
-    :root {
-      --bg: #f6f8fc;
-      --surface: #ffffff;
-      --primary: #2563eb;
-      --primary-dark: #1d4ed8;
-      --primary-soft: #eff6ff;
-      --accent: #f59e0b;
-      --accent-soft: #fffbeb;
-      --danger: #dc2626;
-      --danger-soft: #fef2f2;
-      --success: #059669;
-      --success-soft: #ecfdf5;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --radius: 16px;
-      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
-    }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding-bottom: 84px;
-    }
-    header {
-      background: linear-gradient(135deg, #2563eb, #1e40af);
-      color: #fff;
-      padding: 18px 18px 14px;
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      box-shadow: 0 2px 12px rgba(37, 99, 235, 0.25);
-    }
-    .header-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      max-width: 720px;
-      margin: 0 auto;
-    }
-    header h1 {
-      margin: 0;
-      font-size: 1.25rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-    header p {
-      margin: 2px 0 0;
-      font-size: 0.78rem;
-      opacity: 0.88;
-    }
-    .icon-btn {
-      background: rgba(255,255,255,0.18);
-      color: #fff;
-      border: 1px solid rgba(255,255,255,0.28);
-      border-radius: 10px;
-      padding: 7px 11px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .icon-btn:active { transform: scale(0.97); }
-    main {
-      max-width: 720px;
-      margin: 0 auto;
-      padding: 14px 14px 20px;
-    }
-    .tab-panel { display: none; }
-    .tab-panel.active { display: block; }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 15px;
-      margin-bottom: 12px;
-      box-shadow: var(--shadow);
-    }
-    .card h2 {
-      margin: 0 0 8px;
-      font-size: 1rem;
-      font-weight: 700;
-    }
-    .card p {
-      margin: 0 0 10px;
-      font-size: 0.88rem;
-      color: var(--muted);
-      line-height: 1.45;
-    }
-
-    /* Audio recorder card */
-    .audio-card {
-      background: linear-gradient(135deg, #eff6ff, #ffffff);
-      border: 1px solid #bfdbfe;
-    }
-    .audio-controls {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      border: none;
-      border-radius: 12px;
-      padding: 11px 16px;
-      font-size: 0.92rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: transform 0.1s, background 0.15s;
-    }
-    .btn:active { transform: scale(0.97); }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover { background: var(--primary-dark); }
-    .btn-danger { background: var(--danger); color: #fff; }
-    .btn-soft { background: var(--primary-soft); color: var(--primary); }
-    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
-    .btn-rec {
-      flex: 1;
-      min-width: 190px;
-      padding: 14px 18px;
-      font-size: 1rem;
-      background: #2563eb;
-      color: #fff;
-      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
-    }
-    .btn-rec.recording {
-      background: #dc2626;
-      animation: pulse 1.3s infinite;
-    }
-    @keyframes pulse {
-      0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.45); }
-      70% { box-shadow: 0 0 0 12px rgba(220, 38, 38, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
-    }
-    .api-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 0.74rem;
-      font-weight: 600;
-      padding: 4px 9px;
-      border-radius: 999px;
-      margin-bottom: 10px;
-    }
-    .api-badge.ok { background: var(--success-soft); color: var(--success); }
-    .api-badge.missing { background: var(--accent-soft); color: #b45309; }
-
-    .context-input {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      font-size: 0.88rem;
-      margin-top: 10px;
-      background: #fff;
-    }
-    .audio-result {
-      margin-top: 12px;
-      padding: 12px;
-      border-radius: 12px;
-      background: #fff;
-      border: 1px solid var(--border);
-      font-size: 0.9rem;
-      line-height: 1.5;
-      white-space: pre-wrap;
-    }
-    .audio-result.error {
-      background: var(--danger-soft);
-      border-color: #fecaca;
-      color: #991b1b;
-    }
-    .audio-result.loading {
-      color: var(--primary);
-      font-weight: 600;
-    }
-    .file-upload-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 11px 14px;
-      border-radius: 12px;
-      background: #fff;
-      border: 1px solid var(--border);
-      font-size: 0.88rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .file-upload-label input { display: none; }
-
-    /* Search */
-    .search-box {
-      position: relative;
-      margin-bottom: 10px;
-    }
-    .search-box input {
-      width: 100%;
-      padding: 13px 40px 13px 14px;
-      font-size: 1rem;
-      border: 1.5px solid var(--border);
-      border-radius: 14px;
-      background: #fff;
-      outline: none;
-      transition: border-color 0.15s;
-    }
-    .search-box input:focus { border-color: var(--primary); }
-    .clear-btn {
-      position: absolute;
-      right: 10px;
-      top: 50%;
-      transform: translateY(-50%);
-      border: none;
-      background: #e2e8f0;
-      color: #475569;
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      font-size: 0.85rem;
-      cursor: pointer;
-      display: none;
-    }
-    .word-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      padding: 11px 12px;
-      border-bottom: 1px solid #f1f5f9;
-    }
-    .word-item:last-child { border-bottom: none; }
-    .word-leo { font-weight: 700; color: var(--primary-dark); font-size: 0.96rem; }
-    .word-it { font-size: 0.92rem; color: var(--text); text-align: right; }
-    .badge {
-      display: inline-block;
-      font-size: 0.7rem;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 999px;
-      margin-left: 6px;
-      vertical-align: middle;
-    }
-    .badge-multi { background: var(--accent-soft); color: #b45309; }
-    .badge-custom { background: var(--success-soft); color: var(--success); }
-    .letter-header {
-      font-size: 0.78rem;
-      font-weight: 800;
-      color: var(--muted);
-      padding: 8px 12px 4px;
-      background: #f8fafc;
-      border-radius: 8px;
-      margin-top: 8px;
-    }
-    .hyp-item {
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      margin-bottom: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-    .hyp-word { font-weight: 700; font-size: 0.95rem; }
-    .hyp-reason { font-size: 0.78rem; color: var(--muted); }
-    .score-pill {
-      font-size: 0.74rem;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: var(--primary-soft);
-      color: var(--primary);
-      white-space: nowrap;
-    }
-
-    /* Mondo chips */
-    .chip-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-    .chip {
-      background: #f1f5f9;
-      color: var(--text);
-      padding: 6px 10px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      border: 1px solid var(--border);
-      cursor: pointer;
-    }
-    .chip:active { background: var(--primary-soft); border-color: var(--primary); }
-
-    /* Rules */
-    .rule-box {
-      border-left: 4px solid var(--primary);
-      padding: 8px 12px;
-      background: #f8fafc;
-      border-radius: 0 10px 10px 0;
-      margin-bottom: 10px;
-    }
-    .rule-box strong { display: block; font-size: 0.92rem; margin-bottom: 3px; }
-    .rule-box span { font-size: 0.84rem; color: #334155; line-height: 1.45; }
-
-    /* Form */
-    .field { margin-bottom: 10px; }
-    .field label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px; color: #334155; }
-    .field input, .field select {
-      width: 100%;
-      padding: 11px 12px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      font-size: 0.94rem;
-    }
-    .del-btn {
-      background: var(--danger-soft);
-      color: var(--danger);
-      border: none;
-      border-radius: 8px;
-      padding: 5px 9px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    /* Bottom nav */
-    nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: #fff;
-      border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: space-around;
-      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
-      z-index: 30;
-    }
-    nav button {
-      flex: 1;
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      font-size: 0.7rem;
-      font-weight: 600;
-      padding: 6px 2px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      cursor: pointer;
-      border-radius: 10px;
-    }
-    nav button .ico { font-size: 1.15rem; }
-    nav button.active {
-      color: var(--primary);
-      background: var(--primary-soft);
-    }
-
-    /* Modal */
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.5);
-      z-index: 50;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      background: #fff;
-      border-radius: 18px;
-      max-width: 460px;
-      width: 100%;
-      padding: 18px;
-      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.25);
-    }
-    .modal h3 { margin: 0 0 8px; font-size: 1.05rem; }
-    .modal p { font-size: 0.84rem; color: var(--muted); line-height: 1.45; margin: 0 0 12px; }
-    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
-    .small-note { font-size: 0.76rem; color: var(--muted); line-height: 1.4; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Traduttore di Leo</title>
+<meta name="theme-color" content="#1d4ed8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Traduttore Leo">
+<style>
+  :root {
+    --primary: #1d4ed8;
+    --primary-light: #3b82f6;
+    --primary-bg: #eff6ff;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --success: #15803d;
+    --success-bg: #dcfce7;
+    --warn: #b45309;
+    --warn-bg: #fef3c7;
+    --danger: #b91c1c;
+    --danger-bg: #fee2e2;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding-bottom: 84px;
+  }
+  header {
+    background: linear-gradient(135deg, #1e40af, #2563eb);
+    color: #fff;
+    padding: 16px 16px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    box-shadow: 0 2px 10px rgba(30, 64, 175, 0.25);
+  }
+  header h1 { margin: 0; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.01em; }
+  header p { margin: 2px 0 0; font-size: 0.78rem; opacity: 0.9; }
+  .api-btn {
+    background: rgba(255,255,255,0.18);
+    border: 1px solid rgba(255,255,255,0.35);
+    color: #fff;
+    border-radius: 999px;
+    padding: 7px 12px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+  .container { max-width: 680px; margin: 0 auto; padding: 14px; }
+  .card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
+    border: 1px solid var(--border);
+  }
+  .card h2 { margin: 0 0 8px; font-size: 1.05rem; font-weight: 700; }
+  .card p.desc { margin: 0 0 12px; font-size: 0.85rem; color: var(--muted); line-height: 1.45; }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .badge.ok { background: var(--success-bg); color: var(--success); }
+  .badge.warn { background: var(--warn-bg); color: var(--warn); }
+  .row-actions { display: flex; gap: 8px; align-items: center; }
+  .btn {
+    border: none;
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary { background: var(--primary); color: #fff; flex: 1; }
+  .btn-recording { background: #dc2626; color: #fff; flex: 1; animation: pulse 1.2s infinite; }
+  .btn-secondary { background: #e2e8f0; color: var(--text); }
+  .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+  .btn-danger { background: var(--danger-bg); color: var(--danger); }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.8; }
+  }
+  input[type="text"], input[type="password"], select, textarea {
+    width: 100%;
+    padding: 11px 12px;
+    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+    font-size: 0.95rem;
+    font-family: inherit;
+    background: #fff;
+    color: var(--text);
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--primary-light);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+  }
+  label { display: block; font-size: 0.82rem; font-weight: 600; color: #334155; margin: 10px 0 4px; }
+  .result-box {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    white-space: pre-wrap;
+  }
+  .result-box.ai { background: var(--primary-bg); border: 1px solid #bfdbfe; color: #1e3a8a; }
+  .result-box.error { background: var(--danger-bg); border: 1px solid #fecaca; color: var(--danger); }
+  .result-box.loading { background: #f8fafc; border: 1px solid var(--border); color: var(--muted); }
+  .audio-preview { width: 100%; margin-top: 10px; height: 40px; }
+  .list-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid #f1f5f9;
+    gap: 10px;
+  }
+  .list-item:last-child { border-bottom: none; }
+  .leo-word { font-weight: 700; color: #1e40af; font-size: 0.98rem; }
+  .it-word { color: #334155; font-size: 0.92rem; }
+  .tag-new {
+    background: #dbeafe;
+    color: #1d4ed8;
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 6px;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+  .del-btn {
+    background: transparent;
+    border: none;
+    color: #94a3b8;
+    font-size: 1rem;
+    cursor: pointer;
+    padding: 4px 8px;
+  }
+  .del-btn:hover { color: #dc2626; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chip {
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 999px;
+    padding: 5px 10px;
+    font-size: 0.84rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .chip.custom { background: #eff6ff; border-color: #bfdbfe; color: #1e40af; font-weight: 600; }
+  .chip button {
+    background: none;
+    border: none;
+    color: #64748b;
+    padding: 0;
+    font-size: 0.9rem;
+    cursor: pointer;
+    line-height: 1;
+  }
+  .rule-card {
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: #f8fafc;
+    border-left: 4px solid var(--primary);
+    margin-bottom: 10px;
+  }
+  .rule-card h3 { margin: 0 0 4px; font-size: 0.92rem; color: #1e3a8a; }
+  .rule-card p { margin: 0; font-size: 0.84rem; color: #334155; line-height: 1.4; }
+  .segmented {
+    display: flex;
+    background: #e2e8f0;
+    border-radius: 12px;
+    padding: 4px;
+    margin-bottom: 14px;
+  }
+  .segmented button {
+    flex: 1;
+    border: none;
+    background: transparent;
+    padding: 9px;
+    border-radius: 9px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: #475569;
+    cursor: pointer;
+  }
+  .segmented button.active {
+    background: #fff;
+    color: var(--primary);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+  nav.bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(255,255,255,0.96);
+    backdrop-filter: blur(8px);
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-around;
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    z-index: 30;
+  }
+  nav.bottom-nav button {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 0.7rem;
+    font-weight: 600;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 4px 8px;
+    cursor: pointer;
+  }
+  nav.bottom-nav button .ico { font-size: 1.25rem; line-height: 1.1; }
+  nav.bottom-nav button.active { color: var(--primary); }
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 50;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #fff;
+    border-radius: 18px;
+    width: 100%;
+    max-width: 440px;
+    padding: 18px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.22);
+  }
+  .modal h2 { margin: 0 0 6px; font-size: 1.1rem; }
+  .modal p { font-size: 0.84rem; color: var(--muted); line-height: 1.45; margin: 0 0 12px; }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
+  .hint { font-size: 0.78rem; color: var(--muted); margin-top: 8px; line-height: 1.4; }
+  .match-pill {
+    display: inline-block;
+    background: #fef9c3;
+    color: #854d0e;
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 6px;
+    margin-left: 6px;
+  }
+</style>
 </head>
 <body>
-  <header>
-    <div class="header-row">
-      <div>
-        <h1>Traduttore di Leo</h1>
-        <p id="statsText">Caricamento lessico...</p>
+
+<header>
+  <div>
+    <h1>Traduttore di Leo</h1>
+    <p id="headerSubtitle">Caricamento...</p>
+  </div>
+  <button class="api-btn" onclick="openApiModal()">⚙️ API AI</button>
+</header>
+
+<div class="container">
+
+  <!-- TAB 1: CERCA & AI -->
+  <section id="tab-home" class="tab-content active">
+    <div class="card">
+      <div id="apiBadge" class="badge warn">🔑 Chiave API non configurata (tocca ⚙️ API AI)</div>
+      <h2>Ascolta Leo (AI multimodale)</h2>
+      <p class="desc">Registra qualche secondo di voce reale o allega un file audio: Gemini analizzerà il suono grezzo con il lessico, il mondo di Leo e le sue 6 regole fonetiche.</p>
+      <div class="row-actions">
+        <button id="recordBtn" class="btn btn-primary" onclick="toggleRecording()">🎤 Registra e traduci</button>
+        <label for="audioFileInput" class="btn btn-outline" style="margin:0; cursor:pointer; flex:0 0 auto;">📎 Audio</label>
+        <input id="audioFileInput" type="file" accept="audio/*" style="display:none" onchange="handleAudioFile(event)">
       </div>
-      <button class="icon-btn" onclick="openSettings()">⚙️ API AI</button>
+      <div style="margin-top:10px;">
+        <input id="contextInput" type="text" placeholder="Contesto opzionale (es. è in cucina, indica il divano...)">
+      </div>
+      <audio id="audioPreview" class="audio-preview" controls style="display:none;"></audio>
+      <div id="aiResult" style="display:none;"></div>
     </div>
-  </header>
 
-  <main>
-    <!-- TAB: CERCA & AUDIO -->
-    <section id="tab-search" class="tab-panel active">
-      <div class="card audio-card">
-        <div id="apiStatusBadge" class="api-badge missing">🔑 Chiave API non configurata</div>
-        <h2>Ascolta Leo (AI multimodale)</h2>
-        <p>Registra qualche secondo di voce reale (senza correttore automatico) o allega un file audio: Gemini analizzerà il suono grezzo con il lessico, il mondo di Leo e le sue 6 regole fonetiche.</p>
-        <div class="audio-controls">
-          <button id="recBtn" class="btn btn-rec" onclick="toggleRecording()">
-            <span>🎤</span> <span id="recBtnLabel">Registra e traduci</span>
-          </button>
-          <label class="file-upload-label">
-            📎 Audio
-            <input type="file" id="audioFileInput" accept="audio/*" onchange="handleAudioFile(event)" />
-          </label>
-        </div>
-        <div id="recTimer" class="small-note" style="margin-top:6px; display:none; color:#dc2626; font-weight:700;"></div>
-        <input id="audioContext" class="context-input" type="text" placeholder="Contesto opzionale (es. è in cucina, indica il divano...)" />
-        <audio id="audioPreview" controls style="width:100%; margin-top:10px; display:none;"></audio>
-        <div id="audioResult" class="audio-result" style="display:none;"></div>
-      </div>
+    <div class="card">
+      <h2>Cerca o decifra una parola scritta</h2>
+      <input id="searchInput" type="text" placeholder="Scrivi ciò che ha detto Leo (es. tatta, tatum, nonno...)" oninput="runSearch()">
+      <div id="searchResults" style="margin-top:10px;"></div>
+    </div>
+  </section>
 
-      <div class="card">
-        <h2>Cerca o decifra una parola scritta</h2>
-        <div class="search-box">
-          <input id="searchInput" type="search" placeholder="Scrivi ciò che ha detto Leo (es. tatta, tatum, scoscesc...)" oninput="onSearchInput()" />
-          <button id="clearBtn" class="clear-btn" onclick="clearSearch()">×</button>
-        </div>
-        <div id="searchResults"></div>
+  <!-- TAB 2: LESSICO -->
+  <section id="tab-lessico" class="tab-content">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+        <h2 style="margin:0;">Dizionario di Leo</h2>
+        <button class="btn btn-outline" style="padding:7px 10px; font-size:0.78rem;" onclick="exportForNotebookLM()">📥 Esporta per NotebookLM</button>
       </div>
-    </section>
+      <input id="lessicoFilter" type="text" placeholder="Filtra nel lessico (suono Leo o italiano)..." oninput="renderLessico()">
+      <div id="lessicoList" style="margin-top:8px;"></div>
+    </div>
+  </section>
 
-    <!-- TAB: LESSICO -->
-    <section id="tab-lexicon" class="tab-panel">
-      <div class="card">
-        <h2>Lessico completo</h2>
-        <div class="search-box">
-          <input id="lexFilter" type="search" placeholder="Filtra nel lessico (sia Leo che italiano)..." oninput="renderLexicon()" />
-        </div>
-        <div id="lexiconList"></div>
+  <!-- TAB 3: MONDO -->
+  <section id="tab-mondo" class="tab-content">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+        <h2 style="margin:0;">Il Mondo di Leo</h2>
+        <button class="btn btn-outline" style="padding:7px 10px; font-size:0.78rem;" onclick="exportForNotebookLM()">📥 Esporta</button>
       </div>
-    </section>
+      <p class="desc">Persone, animali, cartoni, giocattoli, luoghi, auto e cibi che Leo conosce e nomina spesso. Le voci aggiunte da te sono evidenziate in blu.</p>
+      <input id="mondoFilter" type="text" placeholder="Cerca nel mondo di Leo..." oninput="renderMondo()">
+    </div>
+    <div id="mondoList"></div>
+  </section>
 
-    <!-- TAB: MONDO DI LEO -->
-    <section id="tab-world" class="tab-panel">
-      <div class="card">
-        <h2>Il Mondo di Leo</h2>
-        <p>Tocca qualsiasi persona, cartone, gioco, luogo o cibo per cercare subito corrispondenze o usarlo nel motore di decifrazione.</p>
-        <div id="worldContent"></div>
+  <!-- TAB 4: REGOLE -->
+  <section id="tab-regole" class="tab-content">
+    <div class="card">
+      <h2>Le 6 regole fonetiche di Leo</h2>
+      <p class="desc">Le parole sono trascritte letteralmente come pronunciate in italiano, anche quando si riferiscono a parole inglesi.</p>
+      <div class="rule-card">
+        <h3>1. Anteriorizzazione (C/G/Q/L/R → T o D)</h3>
+        <p>Spesso sostituisce suoni velari o liquidi con <strong>T</strong> o <strong>D</strong>: es. <em>acqua → tatta</em>, <em>cavallo → tavallo</em>, <em>curva → tunna</em>, <em>luce → tutte</em>, <em>yogurt → totut</em>.</p>
       </div>
-    </section>
+      <div class="rule-card">
+        <h3>2. Armonia consonantica (assimilazione)</h3>
+        <p>Una consonante forte "contagia" l'altra nella parola: es. <em>telefono → feffo</em>, <em>compiti → pommi / poppi</em>, <em>fratello → fello</em>, <em>porta → poppa</em>.</p>
+      </div>
+      <div class="rule-card">
+        <h3>3. Semplificazione dei gruppi consonantici</h3>
+        <p>I gruppi come <em>TR, PR, FR, SC, ST</em> vengono ridotti a una consonante singola o doppia: es. <em>fretta → fetta</em>, <em>scarpe → sasse</em>, <em>libro → ippo</em>, <em>brutto → tutto</em>.</p>
+      </div>
+      <div class="rule-card">
+        <h3>4. Caduta delle consonanti iniziali o interne (elisione)</h3>
+        <p>Spesso omette la prima consonante o le consonanti centrali: es. <em>cavo → a-vo</em>, <em>casa → sa-a</em>, <em>frigo → si-o</em>, <em>vedere → de-e</em>, <em>guarda → da-da</em>.</p>
+      </div>
+      <div class="rule-card">
+        <h3>5. Sibilanti e affricate ("SC" / "S")</h3>
+        <p>Il suono <strong>SC / CI / GI / Z</strong> tende a diventare <strong>SC</strong> o <strong>S</strong>: es. <em>ciabatte → sciascie</em>, <em>orologio → scioscio</em>, <em>polizia → pusia</em>, <em>spazzatura → scusca</em>.</p>
+      </div>
+      <div class="rule-card">
+        <h3>6. Nasalizzazione e finali in "-n" / "-o" / "-a"</h3>
+        <p>Nomi propri e parole lunghe si accorciano e si chiudono spesso con doppie nasali o vocali piene: es. <em>monopattino → nonnonanno</em>, <em>Udine → unne</em>, <em>Ivan → tian</em>, <em>Ingrid → inni</em>.</p>
+      </div>
+    </div>
+  </section>
 
-    <!-- TAB: REGOLE -->
-    <section id="tab-rules" class="tab-panel">
-      <div class="card">
-        <h2>Nota sulla trascrizione</h2>
-        <p>Le parole sono trascritte <strong>letteralmente come vengono pronunciate in italiano</strong>, anche quando si riferiscono a parole o nomi inglesi (es. <em>Tait</em> = Mike, <em>Tutatait</em> = Mountain bike, <em>Tuut</em> = Hulk).</p>
-      </div>
-      <div class="card">
-        <h2>Le 6 regole fonetiche di Leo</h2>
-        <div class="rule-box">
-          <strong>1. "T" come suono jolly (anteriorizzazione)</strong>
-          <span>C, G, Q, K — e spesso M, N, L, V — diventano <b>T</b>: Tavallo (cavallo), Tatum (camion), Taesto (canestro), Titta (quinta), Teti (Kendy), Tot (quod), Tino (lettino).</span>
-        </div>
-        <div class="rule-box">
-          <strong>2. "P" calamita nelle parole labiali</strong>
-          <span>Quando compaiono P, B o F, la bocca resta sulle labbra: Poppa (porta), Pappo (tappo), Popomo (ippopotamo), Panno (bagno/compleanno), Patto (bianco).</span>
-        </div>
-        <div class="rule-box">
-          <strong>3. Affricate e sibilanti → "SC" o "S"</strong>
-          <span>C/G dolce, J, Z e gruppi SC/ST/SP si semplificano: Scesc (Jack), Scioscio (orologio), Scoosc (brioche), Sussoto (zucchero), Sasse (scarpe).</span>
-        </div>
-        <div class="rule-box">
-          <strong>4. Assorbimento di "R" e "L"</strong>
-          <span>I gruppi consonantici perdono R o L creando doppie: Fello (fratello), Fetta (fretta), Tutto (brutto), Donne (dorme), Tunna (curva), Messo (mestolo).</span>
-        </div>
-        <div class="rule-box">
-          <strong>5. Armonia consonantica (effetto "eco")</strong>
-          <span>Nelle parole lunghe Leo ripete la consonante dominante: Tatan (Batman), Tatin (Martin), Tatit (Maverick), Feffo (telefono), Nonnonanno (monopattino).</span>
-        </div>
-        <div class="rule-box">
-          <strong>6. Scheletro vocalico (caduta consonanti)</strong>
-          <span>Cadono consonanti iniziali o centrali, restano ritmo e vocali: A-vo (cavo), De-e (vedere), Ooe (melone), Ue (baule), Uua (anguria), Sa-a (casa).</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB: AGGIUNGI -->
-    <section id="tab-add" class="tab-panel">
-      <div class="card">
-        <h2>Aggiungi nuova parola</h2>
-        <p>Le parole aggiunte vengono salvate nella memoria locale di questo dispositivo e usate subito anche dalla funzione audio AI.</p>
-        <div class="field">
-          <label for="newLeo">Come la dice Leo</label>
-          <input id="newLeo" type="text" placeholder="es. Sussoto" />
-        </div>
-        <div class="field">
-          <label for="newIt">Significato in italiano</label>
-          <input id="newIt" type="text" placeholder="es. zucchero" />
-        </div>
-        <button class="btn btn-primary" style="width:100%;" onclick="addCustomWord()">💾 Salva nel lessico</button>
+  <!-- TAB 5: AGGIUNGI -->
+  <section id="tab-aggiungi" class="tab-content">
+    <div class="card">
+      <h2>Aggiungi nuovo elemento</h2>
+      <div class="segmented">
+        <button id="segLessico" class="active" onclick="switchAddMode('lessico')">📖 Al Lessico</button>
+        <button id="segMondo" onclick="switchAddMode('mondo')">🧸 Al Mondo</button>
       </div>
 
-      <div class="card">
-        <h2>Esporta per NotebookLM</h2>
-        <p>Scarica o copia l'intero lessico aggiornato (incluse le tue aggiunte) in ordine alfabetico in formato <code>.txt</code>.</p>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-soft" onclick="exportTxt()">⬇️ Scarica .txt</button>
-          <button class="btn btn-outline" onclick="copyTxt()">📋 Copia testo</button>
-        </div>
-        <div id="exportMsg" class="small-note" style="margin-top:8px;"></div>
+      <!-- FORM LESSICO -->
+      <div id="formLessico">
+        <p class="desc">Salva una nuova parola detta da Leo nella memoria locale di questo telefono. Verrà usata subito dalla ricerca e dall'AI.</p>
+        <label for="newLeo">Come la dice Leo</label>
+        <input id="newLeo" type="text" placeholder="es. tatta, nonnonanno">
+        <label for="newIt">Significato in italiano</label>
+        <input id="newIt" type="text" placeholder="es. acqua, monopattino">
+        <button class="btn btn-primary" style="width:100%; margin-top:14px;" onclick="addLessicoEntry()">+ Salva parola nel Lessico</button>
       </div>
 
-      <div class="card">
-        <h2>Parole aggiunte su questo dispositivo</h2>
-        <div id="customWordsList"></div>
+      <!-- FORM MONDO -->
+      <div id="formMondo" style="display:none;">
+        <p class="desc">Aggiungi una persona, un animale, un cartone, un gioco, un luogo, un'auto o un cibo al Mondo di Leo. Sarà subito visibile nella scheda Mondo e inviato all'AI.</p>
+        <label for="newMondoCat">Categoria</label>
+        <select id="newMondoCat"></select>
+        <label for="newMondoVal">Nome o elemento</label>
+        <input id="newMondoVal" type="text" placeholder="es. Nonna Laura, Parco del Torre, Pizza...">
+        <button class="btn btn-primary" style="width:100%; margin-top:14px;" onclick="addMondoEntry()">+ Salva voce nel Mondo</button>
       </div>
-    </section>
-  </main>
 
-  <nav>
-    <button class="active" onclick="switchTab('search', this)"><span class="ico">🎤</span>Cerca &amp; AI</button>
-    <button onclick="switchTab('lexicon', this)"><span class="ico">📖</span>Lessico</button>
-    <button onclick="switchTab('world', this)"><span class="ico">🧸</span>Mondo</button>
-    <button onclick="switchTab('rules', this)"><span class="ico">🧩</span>Regole</button>
-    <button onclick="switchTab('add', this)"><span class="ico">➕</span>Aggiungi</button>
-  </nav>
+      <div id="addFeedback" style="margin-top:10px;"></div>
+    </div>
 
-  <!-- MODAL IMPOSTAZIONI API -->
-  <div id="settingsModal" class="modal-backdrop" onclick="if(event.target===this) closeSettings()">
-    <div class="modal">
-      <h3>⚙️ Impostazioni Audio AI (Gemini API)</h3>
-      <p>Inserisci la tua chiave API di <strong>Google AI Studio</strong> per abilitare l'ascolto e la traduzione vocale di Leo. La chiave resta salvata <strong>solo in questo browser</strong> (<code>localStorage</code>) e non viene inclusa nel file condiviso.</p>
-      <div class="field">
-        <label for="apiKeyInput">Gemini API Key</label>
-        <input id="apiKeyInput" type="password" placeholder="AIza..." autocomplete="off" />
-      </div>
-      <div class="field">
-        <label for="modelSelect">Modello Gemini</label>
-        <select id="modelSelect">
-          <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (consigliato, veloce)</option>
-          <option value="gemini-2.5-pro">gemini-2.5-pro (più approfondito)</option>
-          <option value="gemini-2.0-flash">gemini-2.0-flash</option>
-        </select>
-      </div>
-      <p class="small-note">Puoi creare una chiave gratuita su <strong>aistudio.google.com</strong> (sezione <em>Get API key</em>). Ricorda che se condividi il file HTML con altri, ciascuno dovrà inserire la chiave una sola volta sul proprio telefono.</p>
-      <div class="modal-actions">
-        <button class="btn btn-outline" onclick="clearApiKey()">Rimuovi</button>
-        <button class="btn btn-outline" onclick="closeSettings()">Chiudi</button>
-        <button class="btn btn-primary" onclick="saveSettings()">Salva</button>
-      </div>
+    <div class="card">
+      <h2>Condivisione e backup</h2>
+      <p class="desc">Le voci aggiunte qui restano salvate nel tuo browser. Tocca il pulsante sotto per scaricare un file <strong>.txt</strong> unico con sia il Lessico sia il Mondo aggiornati.</p>
+      <button class="btn btn-outline" style="width:100%;" onclick="exportForNotebookLM()">📥 Esporta Lessico + Mondo (.txt)</button>
+      <p class="hint">Per condividere le nuove voci con tutti, invia questo file <strong>.txt</strong> per aggiornare <code>index.html</code> su GitHub.</p>
+    </div>
+  </section>
+
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="active" onclick="showTab('home', this)"><span class="ico">🎤</span>Cerca & AI</button>
+  <button onclick="showTab('lessico', this)"><span class="ico">📖</span>Lessico</button>
+  <button onclick="showTab('mondo', this)"><span class="ico">🧸</span>Mondo</button>
+  <button onclick="showTab('regole', this)"><span class="ico">🧩</span>Regole</button>
+  <button onclick="showTab('aggiungi', this)"><span class="ico">➕</span>Aggiungi</button>
+</nav>
+
+<!-- MODAL API -->
+<div id="apiModal" class="modal-backdrop" onclick="if(event.target===this) closeApiModal()">
+  <div class="modal">
+    <h2>⚙️ Impostazioni Audio AI (Gemini API)</h2>
+    <p>Inserisci la tua chiave API di <strong>Google AI Studio</strong> per abilitare l'ascolto e la traduzione vocale di Leo. La chiave resta salvata <strong>solo in questo browser</strong> (<code>localStorage</code>) e non viene inclusa nel file condiviso.</p>
+    <label for="apiKeyInput">Gemini API Key</label>
+    <input id="apiKeyInput" type="password" placeholder="AIza...">
+    <label for="modelSelect">Modello Gemini</label>
+    <select id="modelSelect">
+      <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (consigliato, veloce)</option>
+      <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+    </select>
+    <p class="hint" style="margin-top:10px;">Puoi creare una chiave gratuita su <strong>aistudio.google.com</strong> (sezione <em>Get API key</em>).</p>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="clearApiKey()">Rimuovi</button>
+      <button class="btn btn-secondary" onclick="closeApiModal()">Chiudi</button>
+      <button class="btn btn-primary" style="flex:0 0 auto;" onclick="saveApiSettings()">Salva</button>
     </div>
   </div>
+</div>
 
-  <script>
-    const BASE_LESSICO = [{"leo": "A-vo", "it": "cavo"}, {"leo": "Da-da", "it": "guarda"}, {"leo": "De-e", "it": "vedere"}, {"leo": "Donne", "it": "dorme"}, {"leo": "Dutta", "it": "mucca"}, {"leo": "Feffo", "it": "telefono"}, {"leo": "Fello", "it": "fratello"}, {"leo": "Fetta", "it": "fretta"}, {"leo": "Foffa", "it": "Monica"}, {"leo": "Inni", "it": "ingrid"}, {"leo": "Ioioiio", "it": "coccodrillo"}, {"leo": "Io sciascio tetto", "it": "io mi chiamo Leo"}, {"leo": "Ippo", "it": "libro"}, {"leo": "Itenen", "it": "Internet"}, {"leo": "Lallel", "it": "tablet o gabriel"}, {"leo": "Lillo", "it": "mirtillo"}, {"leo": "Messo", "it": "mestolo"}, {"leo": "Miuto", "it": "Minuto"}, {"leo": "Mmu", "it": "bmw"}, {"leo": "Nannanananonnonano", "it": "nonna Laura nonno Aldo"}, {"leo": "Nonnan", "it": "Norman"}, {"leo": "Nonnonanno", "it": "monopattino"}, {"leo": "Nonotanno", "it": "monopattino"}, {"leo": "No scasce", "it": "non mi piace"}, {"leo": "Ola", "it": "cariola"}, {"leo": "Ooe", "it": "melone"}, {"leo": "Oopo", "it": "dopo"}, {"leo": "Otei", "it": "okey"}, {"leo": "Pallel", "it": "pallet"}, {"leo": "Panina", "it": "piadina"}, {"leo": "Panno", "it": "bagno o compleanno"}, {"leo": "Papi", "it": "apri"}, {"leo": "Pappe", "it": "apre"}, {"leo": "Pappo", "it": "Tappo"}, {"leo": "Patto", "it": "bianco"}, {"leo": "Pello", "it": "prenderlo"}, {"leo": "Pie", "it": "aprire"}, {"leo": "Piip", "it": "geep"}, {"leo": "Pisotto", "it": "poliziotto"}, {"leo": "Pita", "it": "pulita"}, {"leo": "Pommi", "it": "compiti"}, {"leo": "Ponini", "it": "Lamborghini"}, {"leo": "Popomo", "it": "Ippopotamo"}, {"leo": "Poppa", "it": "porta"}, {"leo": "Poppe", "it": "Opel"}, {"leo": "Poppi", "it": "Compiti"}, {"leo": "Pummiere", "it": "portiere"}, {"leo": "Punto", "it": "pugno"}, {"leo": "Puppepap", "it": "supertrak"}, {"leo": "Pusia", "it": "polizia"}, {"leo": "Sa-a", "it": "casa"}, {"leo": "Sae", "it": "ospedale"}, {"leo": "Sanni", "it": "sandali o Giovanni"}, {"leo": "Sa-sa", "it": "cioccolata"}, {"leo": "Sasan", "it": "cardigan"}, {"leo": "Sapemen", "it": "spiderman"}, {"leo": "Sasse", "it": "scarpe"}, {"leo": "Sassa", "it": "ginnastica"}, {"leo": "Scesc", "it": "jack"}, {"leo": "Scesce", "it": "queste o ciliege"}, {"leo": "Scesci", "it": "senti"}, {"leo": "Scesco", "it": "skateboard"}, {"leo": "Sciasc scesco", "it": "fiat 500"}, {"leo": "Sciascie", "it": "ciabatte o scarpe"}, {"leo": "Sciascio", "it": "frullato"}, {"leo": "Sciusco", "it": "ti saluto"}, {"leo": "Scisco", "it": "scritto o finito"}, {"leo": "Scioscio", "it": "orologio"}, {"leo": "Scoosc", "it": "brioche"}, {"leo": "Scoscesc", "it": "scottex o bulldozer"}, {"leo": "Scusca", "it": "spazzatura"}, {"leo": "Sella", "it": "sorella"}, {"leo": "Si-o", "it": "frigo"}, {"leo": "Sio pio", "it": "zio Pino"}, {"leo": "So-e", "it": "signore o zoe"}, {"leo": "Sotto", "it": "poliziotto"}, {"leo": "Sissa", "it": "Silva"}, {"leo": "Ssaaha", "it": "pigiama"}, {"leo": "Sssina", "it": "scatolina"}, {"leo": "Ssooa?", "it": "cosa?"}, {"leo": "Sussoto", "it": "zucchero"}, {"leo": "Tae-etta", "it": "Cameretta"}, {"leo": "Taesto", "it": "canestro"}, {"leo": "Taha", "it": "banana"}, {"leo": "Tait", "it": "Maick"}, {"leo": "Tallel", "it": "tablet"}, {"leo": "Tanno", "it": "telecomando"}, {"leo": "Tatan", "it": "batman"}, {"leo": "Tate", "it": "mutande"}, {"leo": "Tatin", "it": "Martin"}, {"leo": "Tatit", "it": "Maverik"}, {"leo": "Tatta", "it": "acqua, cacca, marmellata"}, {"leo": "Tato", "it": "marco"}, {"leo": "Tatum", "it": "camion"}, {"leo": "Tavallo", "it": "cavallo"}, {"leo": "Tea", "it": "canottiera"}, {"leo": "Te-e", "it": "Nere"}, {"leo": "Teo", "it": "Lego"}, {"leo": "Teotao", "it": "melograno"}, {"leo": "Teta", "it": "Eva"}, {"leo": "Teti", "it": "Kendy"}, {"leo": "Tetta", "it": "cameretta"}, {"leo": "Tette", "it": "verde"}, {"leo": "Tetto", "it": "Alberto"}, {"leo": "Ti", "it": "si"}, {"leo": "Tia", "it": "Valentina o Maria"}, {"leo": "Tian", "it": "Ivan"}, {"leo": "Tino", "it": "lettino"}, {"leo": "Titta", "it": "Quinta"}, {"leo": "Titti", "it": "quindi"}, {"leo": "Tomanno", "it": "telecomando"}, {"leo": "Tonno", "it": "morbido"}, {"leo": "Tooa", "it": "buona"}, {"leo": "Tooe", "it": "trattore o melone"}, {"leo": "Too-o", "it": "buono"}, {"leo": "Toi", "it": "pantaloni o vuoi"}, {"leo": "Tote", "it": "ruote"}, {"leo": "Tot", "it": "quod"}, {"leo": "Totto", "it": "elicottero"}, {"leo": "Totosciosc", "it": "motocross"}, {"leo": "Totut", "it": "yogurt"}, {"leo": "Tua", "it": "imbracatura"}, {"leo": "Tu", "it": "blu"}, {"leo": "Tufato", "it": "formaggio"}, {"leo": "Tunna", "it": "curva"}, {"leo": "Tunni", "it": "pugni"}, {"leo": "Tunno", "it": "umido"}, {"leo": "Tutatait", "it": "Mountain bike"}, {"leo": "Tutella", "it": "nutella"}, {"leo": "Tuti", "it": "(Mi) aiuti ?"}, {"leo": "Tuto", "it": "caduto"}, {"leo": "Tutte", "it": "luce"}, {"leo": "Tutto", "it": "brutto"}, {"leo": "Tuut", "it": "ulk"}, {"leo": "Ue", "it": "baule"}, {"leo": "Unne", "it": "Udine"}, {"leo": "Uua", "it": "anguria"}, {"leo": "Va-vo", "it": "cavo"}, {"leo": "Vo-o", "it": "Lavoro"}];
-    const MONDO_LEO = {"Nonni": ["Giacomo (Jaky)", "Angela", "Brunetto"], "Zii": ["Pino", "Marilisa", "Fabio", "Annamaria"], "Cugini": ["Filippo", "Michelle", "Maria", "Massi"], "Compagni di scuola": ["Nathan", "Mattia", "Summer", "Samuel", "Malik", "Megan", "bianca", "Riccardo", "Rocco", "Mael", "Asia", "isabella", "Emma", "Maurice"], "Educatrici e scuola": ["Maestra Rosa", "Maestra Eleonora", "Elena (babysitter)", "Roberta (cuoca scuola)", "maestro Giulio", "maestra Debora", "maestra Irene", "maestra terenzia", "maestra Tiziana", "maestra Luisa", "Maestro Sandy", "maestra Nicoletta", "cuoca Giusy", "Il Dirigente", "Maestro Luca", "Maestra Sara", "Maestro Riccardo", "Maestro Emanuel"], "Animali domestici": ["Athena", "Leila", "Tina", "Tata", "Otto", "Haru", "Hola"], "Amici": ["I bon", "Mauro", "Silvia", "Tommaso", "Margherita", "Francy"], "Cartoni animati": ["Sam il pompiere", "Super pattuglia", "Frank", "Matt", "Ector", "Bobby", "Amber", "Leo e lea", "Papà di Hudson", "Papà di Alex e Sasha", "Paw patrol", "Chase", "Marshal", "Rubble", "Raider", "Zooma", "Sky", "Rocky", "Blaze", "Bob Aggiustatutto", "Carl suertruck"], "Supereroi": ["Spyderman"], "Libri": ["gatto nero gatta bianca", "Tea"], "Peluche": ["Lupo Ugo", "Dumbo", "Bruco Leo", "Simba", "Tano"], "Giocattoli": ["Trattore John Deere", "Trattore Fendt", "Camion Mann", "Jeep", "Camion Mercedes", "Palla verde gialla bianca e nera", "Palla bianca e nera"], "Luoghi abituali": ["Scuola di musica ritmea", "Nostra Famiglia", "Scuola Ada negri", "palestra calcetto", "Scuderia da Federica", "Scuola Alberti", "Centro estivo", "Casa di Elena e Vito", "Bennet", "Casa dei nonni", "Bar di Gaschi", "Tigotà", "Eurospar", "Interspar", "Lidl", "Oreb", "palestra web fit"], "Auto": ["Lexus Lbx", "Hyundai Kona", "Fiat tipo"], "Cibo": ["spaghetti", "gnocchi", "Pane e Nutella", "banana", "succo albicocca", "tonno", "mozzarella", "olive", "patatine e birretta", "pesto", "peperoncino", "Brioches", "latte"]};
-    const LS_CUSTOM = "leo_custom_words_v2";
-    const LS_API_KEY = "leo_gemini_api_key";
-    const LS_MODEL = "leo_gemini_model";
+<script>
+const BASE_LESSICO = [
+  {
+    "leo": "A-vo",
+    "it": "cavo"
+  },
+  {
+    "leo": "Da-da",
+    "it": "guarda"
+  },
+  {
+    "leo": "De-e",
+    "it": "vedere"
+  },
+  {
+    "leo": "Donne",
+    "it": "dorme"
+  },
+  {
+    "leo": "Dutta",
+    "it": "mucca"
+  },
+  {
+    "leo": "Feffo",
+    "it": "telefono"
+  },
+  {
+    "leo": "Fello",
+    "it": "fratello"
+  },
+  {
+    "leo": "Fetta",
+    "it": "fretta"
+  },
+  {
+    "leo": "Foffa",
+    "it": "Monica"
+  },
+  {
+    "leo": "Inni",
+    "it": "ingrid"
+  },
+  {
+    "leo": "Ioioiio",
+    "it": "coccodrillo"
+  },
+  {
+    "leo": "Io sciascio tetto",
+    "it": "io mi chiamo Leo"
+  },
+  {
+    "leo": "Ippo",
+    "it": "libro"
+  },
+  {
+    "leo": "Itenen",
+    "it": "Internet"
+  },
+  {
+    "leo": "Lallel",
+    "it": "tablet o gabriel"
+  },
+  {
+    "leo": "Lillo",
+    "it": "mirtillo"
+  },
+  {
+    "leo": "Messo",
+    "it": "mestolo"
+  },
+  {
+    "leo": "Miuto",
+    "it": "Minuto"
+  },
+  {
+    "leo": "Mmu",
+    "it": "bmw"
+  },
+  {
+    "leo": "Nannanananonnonano",
+    "it": "nonna Laura nonno Aldo"
+  },
+  {
+    "leo": "Nonnan",
+    "it": "Norman"
+  },
+  {
+    "leo": "Nonnonanno",
+    "it": "monopattino"
+  },
+  {
+    "leo": "Nonotanno",
+    "it": "monopattino"
+  },
+  {
+    "leo": "No scasce",
+    "it": "non mi piace"
+  },
+  {
+    "leo": "Ola",
+    "it": "cariola"
+  },
+  {
+    "leo": "Ooe",
+    "it": "melone"
+  },
+  {
+    "leo": "Oopo",
+    "it": "dopo"
+  },
+  {
+    "leo": "Otei",
+    "it": "okey"
+  },
+  {
+    "leo": "Pallel",
+    "it": "pallet"
+  },
+  {
+    "leo": "Panina",
+    "it": "piadina"
+  },
+  {
+    "leo": "Panno",
+    "it": "bagno o compleanno"
+  },
+  {
+    "leo": "Papi",
+    "it": "apri"
+  },
+  {
+    "leo": "Pappe",
+    "it": "apre"
+  },
+  {
+    "leo": "Pappo",
+    "it": "Tappo"
+  },
+  {
+    "leo": "Patto",
+    "it": "bianco"
+  },
+  {
+    "leo": "Pello",
+    "it": "prenderlo"
+  },
+  {
+    "leo": "Pie",
+    "it": "aprire"
+  },
+  {
+    "leo": "Piip",
+    "it": "geep"
+  },
+  {
+    "leo": "Pisotto",
+    "it": "poliziotto"
+  },
+  {
+    "leo": "Pita",
+    "it": "pulita"
+  },
+  {
+    "leo": "Pommi",
+    "it": "compiti"
+  },
+  {
+    "leo": "Ponini",
+    "it": "Lamborghini"
+  },
+  {
+    "leo": "Popomo",
+    "it": "Ippopotamo"
+  },
+  {
+    "leo": "Poppa",
+    "it": "porta"
+  },
+  {
+    "leo": "Poppe",
+    "it": "Opel"
+  },
+  {
+    "leo": "Poppi",
+    "it": "Compiti"
+  },
+  {
+    "leo": "Pummiere",
+    "it": "portiere"
+  },
+  {
+    "leo": "Punto",
+    "it": "pugno"
+  },
+  {
+    "leo": "Puppepap",
+    "it": "supertrak"
+  },
+  {
+    "leo": "Pusia",
+    "it": "polizia"
+  },
+  {
+    "leo": "Sa-a",
+    "it": "casa"
+  },
+  {
+    "leo": "Sae",
+    "it": "ospedale"
+  },
+  {
+    "leo": "Sanni",
+    "it": "sandali o Giovanni"
+  },
+  {
+    "leo": "Sa-sa",
+    "it": "cioccolata"
+  },
+  {
+    "leo": "Sasan",
+    "it": "cardigan"
+  },
+  {
+    "leo": "Sapemen",
+    "it": "spiderman"
+  },
+  {
+    "leo": "Sasse",
+    "it": "scarpe"
+  },
+  {
+    "leo": "Sassa",
+    "it": "ginnastica"
+  },
+  {
+    "leo": "Scesc",
+    "it": "jack"
+  },
+  {
+    "leo": "Scesce",
+    "it": "queste o ciliege"
+  },
+  {
+    "leo": "Scesci",
+    "it": "senti"
+  },
+  {
+    "leo": "Scesco",
+    "it": "skateboard"
+  },
+  {
+    "leo": "Sciasc scesco",
+    "it": "fiat 500"
+  },
+  {
+    "leo": "Sciascie",
+    "it": "ciabatte o scarpe"
+  },
+  {
+    "leo": "Sciascio",
+    "it": "frullato"
+  },
+  {
+    "leo": "Sciusco",
+    "it": "ti saluto"
+  },
+  {
+    "leo": "Scisco",
+    "it": "scritto o finito"
+  },
+  {
+    "leo": "Scioscio",
+    "it": "orologio"
+  },
+  {
+    "leo": "Scoosc",
+    "it": "brioche"
+  },
+  {
+    "leo": "Scoscesc",
+    "it": "scottex o bulldozer"
+  },
+  {
+    "leo": "Scusca",
+    "it": "spazzatura"
+  },
+  {
+    "leo": "Sella",
+    "it": "sorella"
+  },
+  {
+    "leo": "Si-o",
+    "it": "frigo"
+  },
+  {
+    "leo": "Sio pio",
+    "it": "zio Pino"
+  },
+  {
+    "leo": "So-e",
+    "it": "signore o zoe"
+  },
+  {
+    "leo": "Sotto",
+    "it": "poliziotto"
+  },
+  {
+    "leo": "Sissa",
+    "it": "Silva"
+  },
+  {
+    "leo": "Ssaaha",
+    "it": "pigiama"
+  },
+  {
+    "leo": "Sssina",
+    "it": "scatolina"
+  },
+  {
+    "leo": "Ssooa?",
+    "it": "cosa?"
+  },
+  {
+    "leo": "Sussoto",
+    "it": "zucchero"
+  },
+  {
+    "leo": "Tae-etta",
+    "it": "Cameretta"
+  },
+  {
+    "leo": "Taesto",
+    "it": "canestro"
+  },
+  {
+    "leo": "Taha",
+    "it": "banana"
+  },
+  {
+    "leo": "Tait",
+    "it": "Maick"
+  },
+  {
+    "leo": "Tallel",
+    "it": "tablet"
+  },
+  {
+    "leo": "Tanno",
+    "it": "telecomando"
+  },
+  {
+    "leo": "Tatan",
+    "it": "batman"
+  },
+  {
+    "leo": "Tate",
+    "it": "mutande"
+  },
+  {
+    "leo": "Tatin",
+    "it": "Martin"
+  },
+  {
+    "leo": "Tatit",
+    "it": "Maverik"
+  },
+  {
+    "leo": "Tatta",
+    "it": "acqua, cacca, marmellata"
+  },
+  {
+    "leo": "Tato",
+    "it": "marco"
+  },
+  {
+    "leo": "Tatum",
+    "it": "camion"
+  },
+  {
+    "leo": "Tavallo",
+    "it": "cavallo"
+  },
+  {
+    "leo": "Tea",
+    "it": "canottiera"
+  },
+  {
+    "leo": "Te-e",
+    "it": "Nere"
+  },
+  {
+    "leo": "Teo",
+    "it": "Lego"
+  },
+  {
+    "leo": "Teotao",
+    "it": "melograno"
+  },
+  {
+    "leo": "Teta",
+    "it": "Eva"
+  },
+  {
+    "leo": "Teti",
+    "it": "Kendy"
+  },
+  {
+    "leo": "Tetta",
+    "it": "cameretta"
+  },
+  {
+    "leo": "Tette",
+    "it": "verde"
+  },
+  {
+    "leo": "Tetto",
+    "it": "Alberto"
+  },
+  {
+    "leo": "Ti",
+    "it": "si"
+  },
+  {
+    "leo": "Tia",
+    "it": "Valentina o Maria"
+  },
+  {
+    "leo": "Tian",
+    "it": "Ivan"
+  },
+  {
+    "leo": "Tino",
+    "it": "lettino"
+  },
+  {
+    "leo": "Titta",
+    "it": "Quinta"
+  },
+  {
+    "leo": "Titti",
+    "it": "quindi"
+  },
+  {
+    "leo": "Tomanno",
+    "it": "telecomando"
+  },
+  {
+    "leo": "Tonno",
+    "it": "morbido"
+  },
+  {
+    "leo": "Tooa",
+    "it": "buona"
+  },
+  {
+    "leo": "Tooe",
+    "it": "trattore o melone"
+  },
+  {
+    "leo": "Too-o",
+    "it": "buono"
+  },
+  {
+    "leo": "Toi",
+    "it": "pantaloni o vuoi"
+  },
+  {
+    "leo": "Tote",
+    "it": "ruote"
+  },
+  {
+    "leo": "Tot",
+    "it": "quod"
+  },
+  {
+    "leo": "Totto",
+    "it": "elicottero"
+  },
+  {
+    "leo": "Totosciosc",
+    "it": "motocross"
+  },
+  {
+    "leo": "Totut",
+    "it": "yogurt"
+  },
+  {
+    "leo": "Tua",
+    "it": "imbracatura"
+  },
+  {
+    "leo": "Tu",
+    "it": "blu"
+  },
+  {
+    "leo": "Tufato",
+    "it": "formaggio"
+  },
+  {
+    "leo": "Tunna",
+    "it": "curva"
+  },
+  {
+    "leo": "Tunni",
+    "it": "pugni"
+  },
+  {
+    "leo": "Tunno",
+    "it": "umido"
+  },
+  {
+    "leo": "Tutatait",
+    "it": "Mountain bike"
+  },
+  {
+    "leo": "Tutella",
+    "it": "nutella"
+  },
+  {
+    "leo": "Tuti",
+    "it": "(Mi) aiuti ?"
+  },
+  {
+    "leo": "Tuto",
+    "it": "caduto"
+  },
+  {
+    "leo": "Tutte",
+    "it": "luce"
+  },
+  {
+    "leo": "Tutto",
+    "it": "brutto"
+  },
+  {
+    "leo": "Tuut",
+    "it": "ulk"
+  },
+  {
+    "leo": "Ue",
+    "it": "baule"
+  },
+  {
+    "leo": "Unne",
+    "it": "Udine"
+  },
+  {
+    "leo": "Uua",
+    "it": "anguria"
+  },
+  {
+    "leo": "Va-vo",
+    "it": "cavo"
+  },
+  {
+    "leo": "Vo-o",
+    "it": "Lavoro"
+  }
+];
 
-    let mediaRecorder = null;
-    let audioChunks = [];
-    let recInterval = null;
-    let recSeconds = 0;
-    let isRecording = false;
+const BASE_MONDO = [
+  {
+    "cat": "Nonni",
+    "items": [
+      "Giacomo (Jaky)",
+      "Angela",
+      "Brunetto"
+    ]
+  },
+  {
+    "cat": "Zii",
+    "items": [
+      "Pino",
+      "Marilisa",
+      "Fabio",
+      "Annamaria"
+    ]
+  },
+  {
+    "cat": "Cugini",
+    "items": [
+      "Filippo",
+      "Michelle",
+      "Maria",
+      "Massi"
+    ]
+  },
+  {
+    "cat": "Compagni di scuola",
+    "items": [
+      "Nathan",
+      "Mattia",
+      "Summer",
+      "Samuel",
+      "Malik",
+      "Megan",
+      "bianca",
+      "Riccardo",
+      "Rocco",
+      "Mael",
+      "Asia",
+      "isabella",
+      "Emma",
+      "Maurice"
+    ]
+  },
+  {
+    "cat": "Educatrici e scuola",
+    "items": [
+      "Maestra Rosa",
+      "Maestra Eleonora",
+      "Elena (babysitter)",
+      "Roberta (cuoca scuola)",
+      "maestro Giulio",
+      "maestra Debora",
+      "maestra Irene",
+      "maestra terenzia",
+      "maestra Tiziana",
+      "maestra Luisa",
+      "Maestro Sandy",
+      "maestra Nicoletta",
+      "cuoca Giusy",
+      "Il Dirigente",
+      "Maestro Luca",
+      "Maestra Sara",
+      "Maestro Riccardo",
+      "Maestro Emanuel"
+    ]
+  },
+  {
+    "cat": "Animali domestici",
+    "items": [
+      "Athena",
+      "Leila",
+      "Tina",
+      "Tata",
+      "Otto",
+      "Haru",
+      "Hola"
+    ]
+  },
+  {
+    "cat": "Amici",
+    "items": [
+      "I bon",
+      "Mauro",
+      "Silvia",
+      "Tommaso",
+      "Margherita",
+      "Francy"
+    ]
+  },
+  {
+    "cat": "Cartoni animati preferiti",
+    "items": [
+      "Sam il pompiere",
+      "Super pattuglia (Frank, Matt, Ector, Bobby, Amber, Leo e lea, Papà di Hudson, Papà di Alex e Sasha)",
+      "Paw patrol (Chase, Marshal, Rubble, Raider, Zooma, Sky, Rocky)",
+      "Blaze",
+      "Bob Aggiustatutto",
+      "Carl suertruck"
+    ]
+  },
+  {
+    "cat": "Supereroi",
+    "items": [
+      "Spyderman"
+    ]
+  },
+  {
+    "cat": "Libri",
+    "items": [
+      "gatto nero gatta bianca",
+      "Tea"
+    ]
+  },
+  {
+    "cat": "Peluche",
+    "items": [
+      "Lupo Ugo",
+      "Dumbo",
+      "Bruco Leo",
+      "Simba",
+      "Tano"
+    ]
+  },
+  {
+    "cat": "Giocattoli in casa",
+    "items": [
+      "Trattore John Deere",
+      "Trattore Fendt",
+      "Camion Mann",
+      "Jeep",
+      "Camion Mercedes",
+      "Palla verde gialla bianca e nera",
+      "Palla bianca e nera"
+    ]
+  },
+  {
+    "cat": "Luoghi abituali",
+    "items": [
+      "Scuola di musica ritmea",
+      "Nostra Famiglia",
+      "Scuola Ada negri",
+      "palestra calcetto",
+      "Scuderia da Federica",
+      "Scuola Alberti",
+      "Centro estivo",
+      "Casa di Elena e Vito",
+      "Bennet",
+      "Casa dei nonni",
+      "Bar di Gaschi",
+      "Tigotà",
+      "Eurospar",
+      "Interspar",
+      "Lidl",
+      "Oreb",
+      "palestra web fit"
+    ]
+  },
+  {
+    "cat": "Auto",
+    "items": [
+      "Lexus Lbx",
+      "Hyundai Kona",
+      "Fiat tipo"
+    ]
+  },
+  {
+    "cat": "Cibo",
+    "items": [
+      "spaghetti",
+      "gnocchi",
+      "Pane e Nutella",
+      "banana",
+      "succo albicocca",
+      "tonno",
+      "mozzarella",
+      "olive",
+      "patatine e birretta",
+      "pesto",
+      "peperoncino",
+      "Brioches",
+      "latte"
+    ]
+  }
+];
 
-    function getCustomWords() {
-      try { return JSON.parse(localStorage.getItem(LS_CUSTOM) || "[]"); }
-      catch { return []; }
+const STORAGE_KEYS = {
+  apiKey: "leo_gemini_api_key",
+  model: "leo_gemini_model",
+  customLessico: "leo_custom_lessico_v2",
+  customMondo: "leo_custom_mondo_v1"
+};
+
+const DEFAULT_MODEL = "gemini-3.5-flash-lite";
+
+let mediaRecorder = null;
+let audioChunks = [];
+let isRecording = false;
+let currentAudioBlob = null;
+
+function getCustomLessico() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.customLessico)) || []; }
+  catch { return []; }
+}
+function saveCustomLessico(arr) {
+  localStorage.setItem(STORAGE_KEYS.customLessico, JSON.stringify(arr));
+}
+function getCustomMondo() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.customMondo)) || []; }
+  catch { return []; }
+}
+function saveCustomMondo(arr) {
+  localStorage.setItem(STORAGE_KEYS.customMondo, JSON.stringify(arr));
+}
+function getAllLessico() {
+  const custom = getCustomLessico().map((x, idx) => ({ ...x, isCustom: true, customIdx: idx }));
+  const base = BASE_LESSICO.map(x => ({ ...x, isCustom: false }));
+  return [...custom, ...base];
+}
+function getMergedMondo() {
+  const map = new Map();
+  BASE_MONDO.forEach(g => {
+    map.set(g.cat, g.items.map(name => ({ name, isCustom: false })));
+  });
+  getCustomMondo().forEach((x, idx) => {
+    if (!map.has(x.cat)) map.set(x.cat, []);
+    map.get(x.cat).push({ name: x.name, isCustom: true, customIdx: idx });
+  });
+  return Array.from(map.entries()).map(([cat, items]) => ({ cat, items }));
+}
+
+function updateHeaderAndBadge() {
+  const cLess = getCustomLessico().length;
+  const totalLess = BASE_LESSICO.length + cLess;
+  const cMondo = getCustomMondo().length;
+  let sub = `${totalLess} parole (${cLess} agg.)`;
+  if (cMondo > 0) sub += ` · +${cMondo} Mondo`;
+  else sub += ` · Trascrizione italiana`;
+  document.getElementById("headerSubtitle").textContent = sub;
+
+  const key = localStorage.getItem(STORAGE_KEYS.apiKey) || "";
+  const model = localStorage.getItem(STORAGE_KEYS.model) || DEFAULT_MODEL;
+  const badge = document.getElementById("apiBadge");
+  if (key) {
+    badge.className = "badge ok";
+    badge.textContent = `✅ API attiva (${model})`;
+  } else {
+    badge.className = "badge warn";
+    badge.textContent = "🔑 Chiave API non configurata (tocca ⚙️ API AI)";
+  }
+}
+
+function showTab(id, btn) {
+  document.querySelectorAll(".tab-content").forEach(el => el.classList.remove("active"));
+  document.getElementById("tab-" + id).classList.add("active");
+  document.querySelectorAll("nav.bottom-nav button").forEach(b => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  if (id === "lessico") renderLessico();
+  if (id === "mondo") renderMondo();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function openApiModal() {
+  document.getElementById("apiKeyInput").value = localStorage.getItem(STORAGE_KEYS.apiKey) || "";
+  const savedModel = localStorage.getItem(STORAGE_KEYS.model) || DEFAULT_MODEL;
+  const sel = document.getElementById("modelSelect");
+  sel.value = [...sel.options].some(o => o.value === savedModel) ? savedModel : DEFAULT_MODEL;
+  document.getElementById("apiModal").classList.add("open");
+}
+function closeApiModal() {
+  document.getElementById("apiModal").classList.remove("open");
+}
+function saveApiSettings() {
+  const key = document.getElementById("apiKeyInput").value.trim();
+  const model = document.getElementById("modelSelect").value || DEFAULT_MODEL;
+  if (key) localStorage.setItem(STORAGE_KEYS.apiKey, key);
+  else localStorage.removeItem(STORAGE_KEYS.apiKey);
+  localStorage.setItem(STORAGE_KEYS.model, model);
+  updateHeaderAndBadge();
+  closeApiModal();
+}
+function clearApiKey() {
+  localStorage.removeItem(STORAGE_KEYS.apiKey);
+  document.getElementById("apiKeyInput").value = "";
+  updateHeaderAndBadge();
+  closeApiModal();
+}
+
+function normalize(s) {
+  return (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[-\s?.,!()]/g, "");
+}
+
+function runSearch() {
+  const q = document.getElementById("searchInput").value.trim();
+  const box = document.getElementById("searchResults");
+  if (!q) {
+    box.innerHTML = "";
+    return;
+  }
+  const nq = normalize(q);
+  const all = getAllLessico();
+  const exact = [];
+  const partial = [];
+  all.forEach(item => {
+    const nl = normalize(item.leo);
+    const ni = normalize(item.it);
+    if (nl === nq || ni === nq) exact.push(item);
+    else if (nl.includes(nq) || ni.includes(nq) || nq.includes(nl)) partial.push(item);
+  });
+
+  const mondoMatches = [];
+  getMergedMondo().forEach(g => {
+    g.items.forEach(it => {
+      if (normalize(it.name).includes(nq) || normalize(g.cat).includes(nq)) {
+        mondoMatches.push({ cat: g.cat, name: it.name, isCustom: it.isCustom });
+      }
+    });
+  });
+
+  let html = "";
+  const combined = [...exact, ...partial.slice(0, 12)];
+  if (combined.length === 0 && mondoMatches.length === 0) {
+    html = `<p class="hint">Nessuna corrispondenza diretta per "<strong>${escapeHtml(q)}</strong>". Prova a registrare l'audio qui sopra o controlla le 6 regole fonetiche.</p>`;
+  } else {
+    combined.forEach(it => {
+      const badge = exact.includes(it) ? `<span class="match-pill">Esatta</span>` : "";
+      const newTag = it.isCustom ? `<span class="tag-new">NUOVA</span>` : "";
+      html += `<div class="list-item"><div><div class="leo-word">${escapeHtml(it.leo)}${newTag}${badge}</div><div class="it-word">${escapeHtml(it.it)}</div></div></div>`;
+    });
+    if (mondoMatches.length > 0) {
+      html += `<div style="margin-top:10px; font-size:0.8rem; font-weight:700; color:#475569;">Nel Mondo di Leo:</div><div class="chips">`;
+      mondoMatches.slice(0, 10).forEach(m => {
+        html += `<span class="chip ${m.isCustom ? 'custom' : ''}">${escapeHtml(m.name)} <span style="opacity:0.65;">(${escapeHtml(m.cat)})</span></span>`;
+      });
+      html += `</div>`;
     }
+  }
+  box.innerHTML = html;
+}
 
-    function saveCustomWords(arr) {
-      localStorage.setItem(LS_CUSTOM, JSON.stringify(arr));
-    }
+function renderLessico() {
+  const filter = normalize(document.getElementById("lessicoFilter").value);
+  const all = getAllLessico().filter(it => !filter || normalize(it.leo).includes(filter) || normalize(it.it).includes(filter));
+  const box = document.getElementById("lessicoList");
+  if (all.length === 0) {
+    box.innerHTML = `<p class="hint">Nessuna parola trovata.</p>`;
+    return;
+  }
+  box.innerHTML = all.map(it => `
+    <div class="list-item">
+      <div>
+        <div class="leo-word">${escapeHtml(it.leo)}${it.isCustom ? '<span class="tag-new">NUOVA</span>' : ''}</div>
+        <div class="it-word">${escapeHtml(it.it)}</div>
+      </div>
+      ${it.isCustom ? `<button class="del-btn" title="Elimina" onclick="deleteCustomLessico(${it.customIdx})">🗑️</button>` : ""}
+    </div>
+  `).join("");
+}
 
-    function getAllWords() {
-      const custom = getCustomWords().map(w => ({ ...w, custom: true }));
-      const base = BASE_LESSICO.map(w => ({ ...w, custom: false }));
-      return [...base, ...custom].sort((a, b) => a.leo.localeCompare(b.leo, "it"));
-    }
-
-    function updateHeaderStats() {
-      const all = getAllWords();
-      const customCount = getCustomWords().length;
-      document.getElementById("statsText").textContent =
-        `${all.length} parole (${customCount} aggiunte) · Trascrizione italiana`;
-    }
-
-    function updateApiBadge() {
-      const key = (localStorage.getItem(LS_API_KEY) || "").trim();
-      const badge = document.getElementById("apiStatusBadge");
-      if (key) {
-        const model = localStorage.getItem(LS_MODEL) || "gemini-3.5-flash-lite";
-        badge.className = "api-badge ok";
-        badge.textContent = `✅ API attiva (${model})`;
+function renderMondo() {
+  const filter = normalize(document.getElementById("mondoFilter").value);
+  const groups = getMergedMondo();
+  const container = document.getElementById("mondoList");
+  let html = "";
+  groups.forEach(g => {
+    const filtered = g.items.filter(it => !filter || normalize(it.name).includes(filter) || normalize(g.cat).includes(filter));
+    if (filtered.length === 0) return;
+    html += `<div class="card"><h2>${escapeHtml(g.cat)} <span style="font-size:0.78rem; color:#64748b; font-weight:500;">(${filtered.length})</span></h2><div class="chips">`;
+    filtered.forEach(it => {
+      if (it.isCustom) {
+        html += `<span class="chip custom">${escapeHtml(it.name)} <button title="Elimina" onclick="deleteCustomMondo(${it.customIdx})">×</button></span>`;
       } else {
-        badge.className = "api-badge missing";
-        badge.textContent = "🔑 Chiave API non configurata (tocca ⚙️ API AI)";
+        html += `<span class="chip">${escapeHtml(it.name)}</span>`;
       }
-    }
+    });
+    html += `</div></div>`;
+  });
+  container.innerHTML = html || `<div class="card"><p class="hint">Nessun elemento trovato nel Mondo di Leo.</p></div>`;
+}
 
-    function openSettings() {
-      document.getElementById("apiKeyInput").value = localStorage.getItem(LS_API_KEY) || "";
-      document.getElementById("modelSelect").value = localStorage.getItem(LS_MODEL) || "gemini-3.5-flash-lite";
-      document.getElementById("settingsModal").classList.add("open");
-    }
+function populateMondoCategories() {
+  const sel = document.getElementById("newMondoCat");
+  sel.innerHTML = BASE_MONDO.map(g => `<option value="${escapeHtml(g.cat)}">${escapeHtml(g.cat)}</option>`).join("");
+}
 
-    function closeSettings() {
-      document.getElementById("settingsModal").classList.remove("open");
-    }
+function switchAddMode(mode) {
+  const isLess = mode === "lessico";
+  document.getElementById("segLessico").classList.toggle("active", isLess);
+  document.getElementById("segMondo").classList.toggle("active", !isLess);
+  document.getElementById("formLessico").style.display = isLess ? "block" : "none";
+  document.getElementById("formMondo").style.display = isLess ? "none" : "block";
+  document.getElementById("addFeedback").innerHTML = "";
+}
 
-    function saveSettings() {
-      const key = document.getElementById("apiKeyInput").value.trim();
-      const model = document.getElementById("modelSelect").value;
-      if (key) localStorage.setItem(LS_API_KEY, key);
-      else localStorage.removeItem(LS_API_KEY);
-      localStorage.setItem(LS_MODEL, model);
-      updateApiBadge();
-      closeSettings();
-    }
+function addLessicoEntry() {
+  const leo = document.getElementById("newLeo").value.trim();
+  const it = document.getElementById("newIt").value.trim();
+  const fb = document.getElementById("addFeedback");
+  if (!leo || !it) {
+    fb.innerHTML = `<div class="result-box error">Inserisci sia come la dice Leo sia il significato in italiano.</div>`;
+    return;
+  }
+  const list = getCustomLessico();
+  list.unshift({ leo, it });
+  saveCustomLessico(list);
+  document.getElementById("newLeo").value = "";
+  document.getElementById("newIt").value = "";
+  updateHeaderAndBadge();
+  fb.innerHTML = `<div class="result-box ai">✅ Aggiunta al Lessico: <strong>${escapeHtml(leo)}</strong> → ${escapeHtml(it)}</div>`;
+}
 
-    function clearApiKey() {
-      localStorage.removeItem(LS_API_KEY);
-      document.getElementById("apiKeyInput").value = "";
-      updateApiBadge();
-    }
+function deleteCustomLessico(idx) {
+  const list = getCustomLessico();
+  list.splice(idx, 1);
+  saveCustomLessico(list);
+  updateHeaderAndBadge();
+  renderLessico();
+}
 
-    function switchTab(id, btn) {
-      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
-      document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
-      document.getElementById("tab-" + id).classList.add("active");
-      btn.classList.add("active");
-      if (id === "lexicon") renderLexicon();
-      if (id === "add") renderCustomWords();
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
+function addMondoEntry() {
+  const cat = document.getElementById("newMondoCat").value;
+  const name = document.getElementById("newMondoVal").value.trim();
+  const fb = document.getElementById("addFeedback");
+  if (!name) {
+    fb.innerHTML = `<div class="result-box error">Scrivi il nome o l'elemento da aggiungere al Mondo di Leo.</div>`;
+    return;
+  }
+  const list = getCustomMondo();
+  list.push({ cat, name });
+  saveCustomMondo(list);
+  document.getElementById("newMondoVal").value = "";
+  updateHeaderAndBadge();
+  fb.innerHTML = `<div class="result-box ai">✅ Aggiunto al Mondo (<strong>${escapeHtml(cat)}</strong>): <strong>${escapeHtml(name)}</strong></div>`;
+}
 
-    // Normalizzazione per decifrazione inversa
-    function norm(s) {
-      return (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "");
-    }
-    function vowels(s) {
-      return norm(s).replace(/[^aeiou]/g, "");
-    }
-    function toLeoSkeleton(word) {
-      let w = norm(word);
-      w = w.replace(/gli|gn/g, "n");
-      w = w.replace(/sci|sce/g, "sc");
-      w = w.replace(/ci|ce|gi|ge|z|j|ch|sh/g, "s");
-      w = w.replace(/[cgqk]/g, "t");
-      w = w.replace(/[bf]/g, "p");
-      w = w.replace(/[rl]/g, "");
-      w = w.replace(/([a-z])\1+/g, "$1");
-      return w;
-    }
-    function levenshtein(a, b) {
-      const m = a.length, n = b.length;
-      if (!m) return n;
-      if (!n) return m;
-      const dp = Array.from({ length: m + 1 }, (_, i) => [i]);
-      for (let j = 1; j <= n; j++) dp[0][j] = j;
-      for (let i = 1; i <= m; i++) {
-        for (let j = 1; j <= n; j++) {
-          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-          dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
-        }
-      }
-      return dp[m][n];
-    }
+function deleteCustomMondo(idx) {
+  const list = getCustomMondo();
+  list.splice(idx, 1);
+  saveCustomMondo(list);
+  updateHeaderAndBadge();
+  renderMondo();
+}
 
-    function isMultiMeaning(it) {
-      return /\s+o\s+|,/i.test(it);
-    }
+function exportForNotebookLM() {
+  const allLessico = getAllLessico();
+  const allMondo = getMergedMondo();
 
-    function clearSearch() {
-      document.getElementById("searchInput").value = "";
-      onSearchInput();
-    }
+  let txt = "NOTA: Le parole sono trascritte letteralmente come vengono pronunciate nella lingua italiana, anche se alcune possono essere riferite a parole nella lingua inglese.\n\n";
+  txt += "LESSICO\n\n";
+  allLessico.forEach(item => {
+    txt += `${item.leo}: ${item.it}\n`;
+  });
 
-    function onSearchInput() {
-      const qRaw = document.getElementById("searchInput").value.trim();
-      const q = norm(qRaw);
-      document.getElementById("clearBtn").style.display = qRaw ? "block" : "none";
-      const box = document.getElementById("searchResults");
-      if (!q) {
-        box.innerHTML = `<p class="small-note" style="margin:6px 2px 0;">Suggerimento: prova a cercare <b>tatta</b> (multi-significato), <b>tatum</b> oppure una parola inventata come <b>tatto</b> o <b>panno</b>.</p>`;
-        return;
-      }
+  txt += "\n\nMONDO DI LEO\n\n";
+  allMondo.forEach(g => {
+    txt += `${g.cat}:\n`;
+    g.items.forEach(it => {
+      txt += `* ${it.name}\n`;
+    });
+    txt += "\n";
+  });
 
-      const all = getAllWords();
-      const exactOrPart = all.filter(w =>
-        norm(w.leo).includes(q) || norm(w.it).includes(q)
-      );
+  const blob = new Blob([txt], { type: "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "lessico_e_mondo_leo.txt";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
 
-      let html = "";
-      if (exactOrPart.length > 0) {
-        html += `<div style="margin-bottom:10px;">`;
-        exactOrPart.slice(0, 20).forEach(w => {
-          const multi = isMultiMeaning(w.it) ? `<span class="badge badge-multi">Più significati</span>` : "";
-          const cust = w.custom ? `<span class="badge badge-custom">Nuova</span>` : "";
-          html += `<div class="word-item">
-            <div class="word-leo">${escapeHtml(w.leo)}${cust}</div>
-            <div class="word-it">${escapeHtml(w.it)}${multi}</div>
-          </div>`;
-        });
-        html += `</div>`;
-      }
+function escapeHtml(str) {
+  return (str || "").replace(/[&<>"']/g, m => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+  }[m]));
+}
 
-      // Decifrazione inversa sul Mondo di Leo + Lessico
-      const qSkel = toLeoSkeleton(qRaw);
-      const qVow = vowels(qRaw);
-      const candidates = [];
-      const seen = new Set();
+async function toggleRecording() {
+  const apiKey = localStorage.getItem(STORAGE_KEYS.apiKey);
+  if (!apiKey) {
+    openApiModal();
+    return;
+  }
+  if (isRecording) {
+    mediaRecorder.stop();
+    return;
+  }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    audioChunks = [];
+    const mimeType = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
+      ? "audio/webm;codecs=opus"
+      : (MediaRecorder.isTypeSupported("audio/mp4") ? "audio/mp4" : "");
+    mediaRecorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
 
-      Object.entries(MONDO_LEO).forEach(([cat, items]) => {
-        items.forEach(item => {
-          const key = norm(item);
-          if (!key || seen.has(key)) return;
-          seen.add(key);
-          const iSkel = toLeoSkeleton(item);
-          const iVow = vowels(item);
-          let score = 0;
-          let reasons = [];
-          if (qVow && qVow === iVow) { score += 45; reasons.push("stesse vocali"); }
-          else if (qVow && iVow && levenshtein(qVow, iVow) === 1) { score += 22; reasons.push("vocali simili"); }
-          const dist = levenshtein(qSkel, iSkel);
-          if (dist === 0) { score += 50; reasons.push("schema fonetico esatto"); }
-          else if (dist === 1) { score += 30; reasons.push("schema fonetico molto vicino"); }
-          else if (dist === 2 && qSkel.length >= 4) { score += 16; reasons.push("schema simile"); }
-          if (Math.abs(q.length - key.length) <= 2) score += 5;
-          if (score >= 30) {
-            candidates.push({ word: item, reason: `${cat} · ${reasons.join(", ")}`, score: Math.min(99, score) });
-          }
-        });
-      });
-
-      candidates.sort((a, b) => b.score - a.score);
-      if (exactOrPart.length === 0 || candidates.length > 0) {
-        html += `<div style="margin-top:10px;">
-          <div style="font-size:0.8rem; font-weight:700; color:var(--muted); margin-bottom:6px;">
-            🔍 Ipotesi di decifrazione inversa (regole fonetiche + Mondo di Leo)
-          </div>`;
-        if (candidates.length === 0 && exactOrPart.length === 0) {
-          html += `<p class="small-note">Nessuna corrispondenza diretta. Prova a leggere solo le vocali (<b>${qVow || "-"}</b>) o usa il pulsante <b>🎤 Registra e traduci</b> qui sopra.</p>`;
-        } else {
-          candidates.slice(0, 6).forEach(c => {
-            html += `<div class="hyp-item">
-              <div>
-                <div class="hyp-word">${escapeHtml(c.word)}</div>
-                <div class="hyp-reason">${escapeHtml(c.reason)}</div>
-              </div>
-              <span class="score-pill">${c.score}%</span>
-            </div>`;
-          });
-        }
-        html += `</div>`;
-      }
-
-      box.innerHTML = html;
-    }
-
-    function renderLexicon() {
-      const filter = norm(document.getElementById("lexFilter").value);
-      const all = getAllWords().filter(w =>
-        !filter || norm(w.leo).includes(filter) || norm(w.it).includes(filter)
-      );
-      const box = document.getElementById("lexiconList");
-      if (!all.length) {
-        box.innerHTML = `<p class="small-note">Nessuna parola trovata.</p>`;
-        return;
-      }
-      let lastLetter = "";
-      let html = "";
-      all.forEach(w => {
-        const letter = w.leo.charAt(0).toUpperCase();
-        if (letter !== lastLetter) {
-          lastLetter = letter;
-          html += `<div class="letter-header">${letter}</div>`;
-        }
-        const multi = isMultiMeaning(w.it) ? `<span class="badge badge-multi">Più significati</span>` : "";
-        const cust = w.custom ? `<span class="badge badge-custom">Nuova</span>` : "";
-        html += `<div class="word-item">
-          <div class="word-leo">${escapeHtml(w.leo)}${cust}</div>
-          <div class="word-it">${escapeHtml(w.it)}${multi}</div>
-        </div>`;
-      });
-      box.innerHTML = html;
-    }
-
-    function renderWorld() {
-      const box = document.getElementById("worldContent");
-      let html = "";
-      Object.entries(MONDO_LEO).forEach(([cat, items]) => {
-        html += `<div style="margin-bottom:14px;">
-          <div style="font-size:0.84rem; font-weight:700; color:var(--primary-dark);">${escapeHtml(cat)}</div>
-          <div class="chip-wrap">`;
-        items.forEach(item => {
-          html += `<button class="chip" onclick="jumpSearch('${item.replace(/'/g, "\'")}')">${escapeHtml(item)}</button>`;
-        });
-        html += `</div></div>`;
-      });
-      box.innerHTML = html;
-    }
-
-    function jumpSearch(text) {
-      document.getElementById("searchInput").value = text;
-      const firstBtn = document.querySelector("nav button");
-      switchTab("search", firstBtn);
-      onSearchInput();
-    }
-
-    function addCustomWord() {
-      const leo = document.getElementById("newLeo").value.trim();
-      const it = document.getElementById("newIt").value.trim();
-      if (!leo || !it) return alert("Inserisci sia la parola detta da Leo sia il significato.");
-      const custom = getCustomWords();
-      custom.push({ leo, it });
-      saveCustomWords(custom);
-      document.getElementById("newLeo").value = "";
-      document.getElementById("newIt").value = "";
-      updateHeaderStats();
-      renderCustomWords();
-      alert(`Salvata: "${leo}: ${it}"`);
-    }
-
-    function deleteCustomWord(idx) {
-      const custom = getCustomWords();
-      custom.splice(idx, 1);
-      saveCustomWords(custom);
-      updateHeaderStats();
-      renderCustomWords();
-    }
-
-    function renderCustomWords() {
-      const custom = getCustomWords();
-      const box = document.getElementById("customWordsList");
-      if (!custom.length) {
-        box.innerHTML = `<p class="small-note">Non hai ancora aggiunto nuove parole su questo dispositivo.</p>`;
-        return;
-      }
-      box.innerHTML = custom.map((w, i) => `
-        <div class="word-item">
-          <div>
-            <span class="word-leo">${escapeHtml(w.leo)}</span>
-            <span style="margin:0 6px; color:var(--muted);">→</span>
-            <span>${escapeHtml(w.it)}</span>
-          </div>
-          <button class="del-btn" onclick="deleteCustomWord(${i})">Elimina</button>
-        </div>
-      `).join("");
-    }
-
-    function buildTxtContent() {
-      const header = "NOTA: Le parole sono trascritte letteralmente come vengono pronunciate nella lingua italiana, anche se alcune possono essere riferite a parole nella lingua inglese.\n\nLESSICO\n\n";
-      return header + getAllWords().map(w => `${w.leo}: ${w.it}`).join("\n\n");
-    }
-
-    function exportTxt() {
-      const blob = new Blob([buildTxtContent()], { type: "text/plain;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "lessico_leo_aggiornato.txt";
-      a.click();
-      URL.revokeObjectURL(url);
-      document.getElementById("exportMsg").textContent = "File lessico_leo_aggiornato.txt scaricato.";
-    }
-
-    function copyTxt() {
-      navigator.clipboard.writeText(buildTxtContent()).then(() => {
-        document.getElementById("exportMsg").textContent = "Lessico copiato negli appunti!";
-      }).catch(() => {
-        document.getElementById("exportMsg").textContent = "Impossibile copiare automaticamente.";
-      });
-    }
-
-    function escapeHtml(s) {
-      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-    }
-
-    // ================= AUDIO RECORDER & GEMINI API =================
-    async function toggleRecording() {
-      if (isRecording) {
-        stopRecording();
-        return;
-      }
-      const key = (localStorage.getItem(LS_API_KEY) || "").trim();
-      if (!key) {
-        openSettings();
-        return;
-      }
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        showAudioResult("Questo browser non supporta la registrazione microfono. Usa il pulsante 📎 Audio per caricare un file registrato.", true);
-        return;
-      }
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        audioChunks = [];
-        const mimeType = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
-          ? "audio/webm;codecs=opus"
-          : (MediaRecorder.isTypeSupported("audio/mp4") ? "audio/mp4" : "");
-        mediaRecorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
-
-        mediaRecorder.ondataavailable = e => {
-          if (e.data && e.data.size > 0) audioChunks.push(e.data);
-        };
-        mediaRecorder.onstop = async () => {
-          stream.getTracks().forEach(t => t.stop());
-          const finalType = mediaRecorder.mimeType || mimeType || "audio/webm";
-          const blob = new Blob(audioChunks, { type: finalType });
-          previewAndTranslateBlob(blob, finalType);
-        };
-
-        mediaRecorder.start();
-        isRecording = true;
-        recSeconds = 0;
-        const btn = document.getElementById("recBtn");
-        btn.classList.add("recording");
-        document.getElementById("recBtnLabel").textContent = "Ferma e traduci";
-        const timer = document.getElementById("recTimer");
-        timer.style.display = "block";
-        timer.textContent = "🔴 Registrazione in corso: 0s (tocca per fermare)";
-        recInterval = setInterval(() => {
-          recSeconds++;
-          timer.textContent = `🔴 Registrazione in corso: ${recSeconds}s (tocca per fermare)`;
-          if (recSeconds >= 15) stopRecording();
-        }, 1000);
-      } catch (err) {
-        showAudioResult("Permesso microfono negato o non disponibile: " + err.message, true);
-      }
-    }
-
-    function stopRecording() {
-      if (mediaRecorder && mediaRecorder.state !== "inactive") {
-        mediaRecorder.stop();
-      }
+    mediaRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) audioChunks.push(e.data); };
+    mediaRecorder.onstop = async () => {
       isRecording = false;
-      clearInterval(recInterval);
-      document.getElementById("recBtn").classList.remove("recording");
-      document.getElementById("recBtnLabel").textContent = "Registra e traduci";
-      document.getElementById("recTimer").style.display = "none";
-    }
+      stream.getTracks().forEach(t => t.stop());
+      const btn = document.getElementById("recordBtn");
+      btn.className = "btn btn-primary";
+      btn.textContent = "🎤 Registra e traduci";
+      currentAudioBlob = new Blob(audioChunks, { type: mediaRecorder.mimeType || "audio/webm" });
+      showAudioPreview(currentAudioBlob);
+      await analyzeAudioWithGemini(currentAudioBlob);
+    };
 
-    function handleAudioFile(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      const key = (localStorage.getItem(LS_API_KEY) || "").trim();
-      if (!key) {
-        openSettings();
-        event.target.value = "";
-        return;
-      }
-      previewAndTranslateBlob(file, file.type || "audio/mpeg");
-      event.target.value = "";
-    }
+    mediaRecorder.start();
+    isRecording = true;
+    const btn = document.getElementById("recordBtn");
+    btn.className = "btn btn-recording";
+    btn.textContent = "⏹️ Stop (registrazione in corso)";
+  } catch (err) {
+    showAiResult(`Errore microfono: ${err.message || err}. Verifica di aver consentito l'accesso al microfono su Chrome.`, "error");
+  }
+}
 
-    function blobToBase64(blob) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onloadend = () => {
-          const res = String(reader.result || "");
-          const idx = res.indexOf(",");
-          resolve(idx >= 0 ? res.slice(idx + 1) : res);
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(blob);
-      });
-    }
+async function handleAudioFile(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const apiKey = localStorage.getItem(STORAGE_KEYS.apiKey);
+  if (!apiKey) {
+    openApiModal();
+    return;
+  }
+  currentAudioBlob = file;
+  showAudioPreview(file);
+  await analyzeAudioWithGemini(file);
+}
 
-    function showAudioResult(text, isError = false, isLoading = false) {
-      const box = document.getElementById("audioResult");
-      box.style.display = "block";
-      box.className = "audio-result" + (isError ? " error" : "") + (isLoading ? " loading" : "");
-      box.textContent = text;
-    }
+function showAudioPreview(blob) {
+  const audio = document.getElementById("audioPreview");
+  audio.src = URL.createObjectURL(blob);
+  audio.style.display = "block";
+}
 
-    function buildSystemPrompt() {
-      const lessicoText = getAllWords().map(w => `${w.leo}: ${w.it}`).join("\n");
-      const mondoText = Object.entries(MONDO_LEO)
-        .map(([k, v]) => `- ${k}: ${v.join(", ")}`)
-        .join("\n");
-      return `Sei il traduttore personale di Leo, un bambino che parla con regole fonetiche molto coerenti.
-NOTA FONDAMENTALE: Le parole nel lessico sono trascritte letteralmente come vengono pronunciate nella lingua italiana, anche se alcune possono riferirsi a parole o nomi inglesi (es. Tait = Mike, Tutatait = Mountain bike, Tuut = Hulk, Scesc = Jack).
+function showAiResult(text, type) {
+  const box = document.getElementById("aiResult");
+  box.className = "result-box " + type;
+  box.textContent = text;
+  box.style.display = "block";
+}
 
-LE 6 REGOLE FONETICHE DI LEO:
-1. La "T" come suono jolly: quasi ogni C, G, Q, K (e spesso M, N, L, V) diventa T (Tavallo=cavallo, Tatum=camion, Titta=quinta).
-2. La "P" calamita nelle parole labiali: con P, B o F uniforma attorno alla P (Poppa=porta, Pappo=tappo, Panno=bagno/compleanno).
-3. Semplificazione di affricate e sibilanti in "SC" o "S" (Scesc=Jack, Scioscio=orologio, Sussoto=zucchero).
-4. Assorbimento di R e L nei gruppi consonantici creando doppie (Fello=fratello, Fetta=fretta, Donne=dorme, Tunna=curva).
-5. Armonia consonantica (effetto eco) nelle parole lunghe (Tatan=Batman, Feffo=telefono, Nonnonanno=monopattino).
-6. Scheletro vocalico: cadono consonanti iniziali o centrali ma restano vocali e cadenza (A-vo=cavo, Ooe=melone, Ue=baule).
+function blobToBase64(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => resolve(reader.result.split(",")[1]);
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
+}
 
-LESSICO NOTO DI LEO:
+async function analyzeAudioWithGemini(blob) {
+  const apiKey = localStorage.getItem(STORAGE_KEYS.apiKey);
+  const model = localStorage.getItem(STORAGE_KEYS.model) || DEFAULT_MODEL;
+  const extraContext = document.getElementById("contextInput").value.trim();
+
+  showAiResult("⏳ Ascolto e decifro la voce di Leo con " + model + "...", "loading");
+
+  try {
+    const base64Audio = await blobToBase64(blob);
+    const mimeType = (blob.type || "audio/webm").split(";")[0];
+
+    const lessicoText = getAllLessico().map(x => `${x.leo}: ${x.it}`).join("\n");
+    const mondoText = getMergedMondo().map(g => `${g.cat}: ${g.items.map(i => i.name).join(", ")}`).join("\n");
+
+    const prompt = `Sei un assistente logopedico ed esperto del linguaggio di un bambino di nome Leo.
+Ascolta attentamente l'audio grezzo allegato (potrebbe contenere pronunce semplificate o parole inglesi italianizzate).
+
+REGOLE FONETICHE DI LEO:
+1. Anteriorizzazione (C/G/Q/L/R -> T o D)
+2. Armonia consonantica / assimilazione (es. telefono -> feffo, compiti -> pommi)
+3. Semplificazione gruppi consonantici (TR, PR, FR, SC, ST -> consonante singola o doppia)
+4. Elisione / caduta consonanti iniziali o interne (es. casa -> sa-a, cavo -> a-vo)
+5. Sibilanti e affricate tendono a SC / S (es. ciabatte -> sciascie, orologio -> scioscio)
+6. Nasalizzazione e finali in -n / -o / -a
+
+LESSICO CONOSCIUTO DI LEO:
 ${lessicoText}
 
-IL MONDO QUOTIDIANO DI LEO:
+MONDO DI LEO (persone, animali, cartoni, giochi, luoghi, auto, cibi):
 ${mondoText}
 
-COMPITO:
-Ascolta con attenzione l'audio grezzo della voce di Leo (non normalizzare in italiano standard prima di trascriverlo!).
-Rispondi in modo conciso, chiaro e pratico in italiano con esattamente questa struttura:
-1. **Trascrizione fonetica:** cosa si sente esattamente (es. "ta-tum" o frase intera).
-2. **Traduzione più probabile:** la parola o frase in italiano.
-3. **Altre ipotesi / contesto:** solo se ci sono doppi significati o dubbi reali.`;
+${extraContext ? "CONTESTO EXTRA FORNITO DAL GENITORE: " + extraContext : ""}
+
+Rispondi in italiano in modo chiaro, breve e pratico indicando:
+1. Suono percepito (trascritto all'italiana)
+2. Traduzione più probabile
+3. Eventuali alternative o spiegazione rapida (es. corrispondenza col lessico o regola fonetica).`;
+
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const resp = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{
+          parts: [
+            { text: prompt },
+            { inlineData: { mimeType, data: base64Audio } }
+          ]
+        }]
+      })
+    });
+
+    const data = await resp.json();
+    if (!resp.ok) {
+      const msg = data?.error?.message || resp.statusText;
+      showAiResult("Errore API Gemini: " + msg, "error");
+      return;
     }
-
-    async function previewAndTranslateBlob(blob, mimeType) {
-      const preview = document.getElementById("audioPreview");
-      preview.src = URL.createObjectURL(blob);
-      preview.style.display = "block";
-
-      const key = (localStorage.getItem(LS_API_KEY) || "").trim();
-      const model = localStorage.getItem(LS_MODEL) || "gemini-3.5-flash-lite";
-      const context = document.getElementById("audioContext").value.trim();
-
-      showAudioResult("🎧 Sto ascoltando e analizzando la voce di Leo...", false, true);
-
-      try {
-        const cleanMime = (mimeType || "audio/webm").split(";")[0];
-        const b64 = await blobToBase64(blob);
-        const userText = context
-          ? `Ascolta cosa dice mio figlio Leo e traducilo. Contesto della situazione: ${context}`
-          : "Ascolta cosa dice mio figlio Leo e traducilo usando il suo lessico e le sue regole fonetiche.";
-
-        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
-        const resp = await fetch(endpoint, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            system_instruction: { parts: [{ text: buildSystemPrompt() }] },
-            contents: [{
-              parts: [
-                { text: userText },
-                { inline_data: { mime_type: cleanMime, data: b64 } }
-              ]
-            }],
-            generationConfig: { temperature: 0.2 }
-          })
-        });
-
-        const data = await resp.json();
-        if (!resp.ok) {
-          const msg = data?.error?.message || `Errore HTTP ${resp.status}`;
-          showAudioResult("Errore API Gemini: " + msg, true);
-          return;
-        }
-        const out = data?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("\n").trim();
-        if (!out) {
-          showAudioResult("Nessuna risposta testuale ricevuta dal modello. Riprova parlando un po' più vicino al microfono.", true);
-          return;
-        }
-        showAudioResult(out);
-      } catch (err) {
-        showAudioResult("Errore di rete o elaborazione audio: " + err.message, true);
-      }
+    const answer = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+    if (!answer) {
+      showAiResult("Risposta vuota dal modello. Prova a registrare di nuovo avvicinando leggermente il telefono.", "error");
+      return;
     }
+    showAiResult(answer, "ai");
+  } catch (err) {
+    showAiResult("Errore di rete o elaborazione: " + (err.message || err), "error");
+  }
+}
 
-    // Init
-    updateHeaderStats();
-    updateApiBadge();
-    renderWorld();
-    onSearchInput();
-  </script>
+populateMondoCategories();
+updateHeaderAndBadge();
+renderLessico();
+renderMondo();
+</script>
 </body>
 </html>
