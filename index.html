@@ -113,9 +113,7 @@
     width: 100%;
     margin-top: 8px;
   }
-  .btn-confirm.selected {
-    background: #15803d;
-  }
+  .btn-confirm.selected { background: #15803d; }
   .btn-teach { background: #f8fafc; color: #334155; border: 1px dashed #94a3b8; width: 100%; margin-top: 10px; font-size: 0.88rem; padding: 10px; }
   @keyframes pulse {
     0%, 100% { opacity: 1; }
@@ -184,23 +182,9 @@
     align-items: flex-start;
     gap: 8px;
   }
-  .option-meaning {
-    font-size: 1.08rem;
-    font-weight: 700;
-    color: #0f172a;
-  }
-  .option-leo {
-    font-size: 0.82rem;
-    color: #1d4ed8;
-    font-weight: 600;
-    margin-top: 2px;
-  }
-  .option-reason {
-    font-size: 0.82rem;
-    color: #475569;
-    margin-top: 5px;
-    line-height: 1.4;
-  }
+  .option-meaning { font-size: 1.08rem; font-weight: 700; color: #0f172a; }
+  .option-leo { font-size: 0.82rem; color: #1d4ed8; font-weight: 600; margin-top: 2px; }
+  .option-reason { font-size: 0.82rem; color: #475569; margin-top: 5px; line-height: 1.4; }
   .option-kind {
     font-size: 0.68rem;
     font-weight: 700;
@@ -268,6 +252,27 @@
     border-radius: 6px;
     margin-left: 6px;
     vertical-align: middle;
+  }
+  .audio-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: #dcfce7;
+    color: #15803d;
+    border: 1px solid #bbf7d0;
+    border-radius: 999px;
+    padding: 3px 9px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 5px;
+    margin-right: 4px;
+  }
+  .audio-pill:hover { background: #bbf7d0; }
+  .audio-pill.dl {
+    background: #f1f5f9;
+    color: #334155;
+    border-color: #cbd5e1;
   }
   .icon-btn {
     background: transparent;
@@ -427,7 +432,7 @@
     <div class="card">
       <div id="apiBadge" class="badge warn">🔑 Chiave API non configurata (tocca ⚙️ API AI)</div>
       <h2>Ascolta Leo (AI multimodale)</h2>
-      <p class="desc">Registra la voce di Leo: l'app ti proporrà diverse <strong>possibili risposte</strong> da leggere a Leo. Quando Leo ti indica quella giusta, premi <strong>✅ È questa!</strong> per salvarla e farla ricordare all'app.</p>
+      <p class="desc">Registra la voce di Leo: l'app ti proporrà diverse <strong>possibili risposte</strong> da leggere a Leo. Quando premi <strong>✅ È questa!</strong>, salva sia la traduzione sia la <strong>registrazione audio reale</strong> in questo telefono.</p>
       <div class="row-actions">
         <button id="recordBtn" class="btn btn-primary" onclick="toggleRecording()">🎤 Registra e traduci</button>
         <label for="audioFileInput" class="btn btn-outline" style="margin:0; cursor:pointer; flex:0 0 auto;">📎 Audio</label>
@@ -441,11 +446,10 @@
       <div id="aiResult" style="display:none;"></div>
       <div id="aiOptionsContainer" style="display:none;"></div>
 
-      <!-- Pannello manuale se nessuna delle opzioni proposte è quella giusta -->
       <button id="teachToggleBtn" class="btn btn-teach" style="display:none;" onclick="toggleTeachPanel()">✍️ Nessuna di queste? Scrivi la risposta giusta</button>
       <div id="teachPanel" class="teach-panel" style="display:none;">
         <h3>✍️ Inserisci la risposta giusta</h3>
-        <p class="desc">Se nessuna delle proposte andava bene, scrivi qui il significato confermato da Leo per salvare la voce in locale.</p>
+        <p class="desc">Se nessuna delle proposte andava bene, scrivi qui il significato confermato da Leo: salverà anche la registrazione audio appena fatta.</p>
         <label for="teachLeo">Come la dice Leo</label>
         <input id="teachLeo" type="text" placeholder="es. tatum, no scasce">
         <label for="teachIt">Traduzione giusta in italiano</label>
@@ -474,7 +478,7 @@
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
         <h2 style="margin:0;">Dizionario di Leo</h2>
-        <button class="btn btn-outline" style="padding:7px 10px; font-size:0.78rem;" onclick="exportForNotebookLM()">📥 Esporta</button>
+        <button class="btn btn-outline" style="padding:7px 10px; font-size:0.78rem;" onclick="exportForNotebookLM()">📥 Esporta .txt</button>
       </div>
       <input id="lessicoFilter" type="text" placeholder="Filtra nel lessico (suono Leo o italiano)..." oninput="renderLessico()">
       <div id="lessicoList" style="margin-top:8px;"></div>
@@ -486,9 +490,9 @@
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
         <h2 style="margin:0;">Frasi complete</h2>
-        <button class="btn btn-outline" style="padding:7px 10px; font-size:0.78rem;" onclick="exportForNotebookLM()">📥 Esporta</button>
+        <button class="btn btn-outline" style="padding:7px 10px; font-size:0.78rem;" onclick="exportForNotebookLM()">📥 Esporta .txt</button>
       </div>
-      <p class="desc">Espressioni e frasi intere che Leo usa spesso. Tocca ✏️ per modificare o 🗑️ per eliminare qualsiasi voce (le modifiche restano su questo telefono).</p>
+      <p class="desc">Espressioni e frasi intere che Leo usa spesso. Se c'è un audio salvato, puoi riascoltarlo con <strong>▶️ Ascolta</strong>.</p>
       <input id="frasiFilter" type="text" placeholder="Filtra nelle frasi complete..." oninput="renderFrasi()">
       <div id="frasiList" style="margin-top:8px;"></div>
     </div>
@@ -499,9 +503,9 @@
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
         <h2 style="margin:0;">Il Mondo di Leo</h2>
-        <button class="btn btn-outline" style="padding:7px 10px; font-size:0.78rem;" onclick="exportForNotebookLM()">📥 Esporta</button>
+        <button class="btn btn-outline" style="padding:7px 10px; font-size:0.78rem;" onclick="exportForNotebookLM()">📥 Esporta .txt</button>
       </div>
-      <p class="desc">Persone, animali, cartoni, giocattoli, luoghi, auto e cibi che Leo conosce. Tocca ✏️ per modificare o × per eliminare qualsiasi voce (le modifiche restano su questo telefono).</p>
+      <p class="desc">Persone, animali, cartoni, giocattoli, luoghi, auto e cibi che Leo conosce. Tocca ✏️ per modificare o × per eliminare qualsiasi voce.</p>
       <input id="mondoFilter" type="text" placeholder="Cerca nel mondo di Leo..." oninput="renderMondo()">
     </div>
     <div id="mondoList"></div>
@@ -549,9 +553,8 @@
         <button id="segMondo" onclick="switchAddMode('mondo')">🧸 Mondo</button>
       </div>
 
-      <!-- FORM LESSICO -->
       <div id="formLessico">
-        <p class="desc">Salva una nuova parola detta da Leo nella memoria locale di questo telefono. Verrà usata subito dalla ricerca e dall'AI.</p>
+        <p class="desc">Salva una nuova parola detta da Leo nella memoria locale di questo telefono.</p>
         <label for="newLeo">Come la dice Leo</label>
         <input id="newLeo" type="text" placeholder="es. tatta, nonnonanno">
         <label for="newIt">Significato in italiano</label>
@@ -559,9 +562,8 @@
         <button class="btn btn-primary" style="width:100%; margin-top:14px;" onclick="addLessicoEntry()">+ Salva parola nel Lessico</button>
       </div>
 
-      <!-- FORM FRASI -->
       <div id="formFrasi" style="display:none;">
-        <p class="desc">Salva una frase completa o un'espressione usata da Leo. Verrà mostrata nella scheda Frasi e inviata subito all'AI.</p>
+        <p class="desc">Salva una frase completa o un'espressione usata da Leo.</p>
         <label for="newFraseLeo">Come la dice Leo</label>
         <input id="newFraseLeo" type="text" placeholder="es. No scasce, Io sciascio tetto">
         <label for="newFraseIt">Significato in italiano</label>
@@ -569,9 +571,8 @@
         <button class="btn btn-primary" style="width:100%; margin-top:14px;" onclick="addFraseEntry()">+ Salva frase completa</button>
       </div>
 
-      <!-- FORM MONDO -->
       <div id="formMondo" style="display:none;">
-        <p class="desc">Aggiungi una persona, un animale, un cartone, un gioco, un luogo, un'auto o un cibo al Mondo di Leo. Sarà subito visibile nella scheda Mondo e inviato all'AI.</p>
+        <p class="desc">Aggiungi una persona, un animale, un cartone, un gioco, un luogo, un'auto o un cibo al Mondo di Leo.</p>
         <label for="newMondoCat">Categoria</label>
         <select id="newMondoCat"></select>
         <label for="newMondoVal">Nome o elemento</label>
@@ -583,15 +584,23 @@
     </div>
 
     <div class="card">
-      <h2>Condivisione e backup</h2>
-      <p class="desc">Tutte le aggiunte, modifiche ed eliminazioni restano salvate nel tuo browser. Tocca il pulsante sotto per scaricare un file <strong>.txt</strong> unico aggiornato con <strong>Lessico, Frasi complete e Mondo</strong>.</p>
-      <button class="btn btn-outline" style="width:100%; margin-bottom:8px;" onclick="exportForNotebookLM()">📥 Esporta tutto (.txt)</button>
-      <button class="btn btn-danger" style="width:100%; font-size:0.86rem; padding:10px;" onclick="resetAllLocalChanges()">↺ Ripristina modifiche ed eliminazioni locali</button>
-      <p class="hint">Per condividere le modifiche con tutti, invia il file <strong>.txt</strong> esportato per aggiornare <code>index.html</code> su GitHub.</p>
+      <h2>Condivisione e backup completo (testo + audio)</h2>
+      <p class="desc">Gli audio reali salvati in <strong>IndexedDB</strong> restano solo su questo telefono per motivi di privacy. Per trasferire tutta la configurazione (parole, frasi, mondo e file audio) su un altro smartphone, usa il backup completo.</p>
+      <div id="audioStats" class="badge ok" style="margin-bottom:10px;">🎙️ Audio salvati: 0</div>
+      <button class="btn btn-primary" style="width:100%; margin-bottom:8px;" onclick="exportFullBackup()">📤 Esporta backup completo (.json)</button>
+      <label for="importBackupInput" class="btn btn-outline" style="width:100%; margin:0 0 8px; cursor:pointer;">📥 Importa backup (.json)</label>
+      <input id="importBackupInput" type="file" accept=".json,application/json" style="display:none" onchange="importFullBackup(event)">
+      <button class="btn btn-outline" style="width:100%; margin-bottom:8px;" onclick="exportForNotebookLM()">📄 Esporta solo testo (.txt)</button>
+      <button class="btn btn-danger" style="width:100%; font-size:0.86rem; padding:10px;" onclick="resetAllLocalChanges()">↺ Ripristina modifiche e audio locali</button>
+      <div id="backupFeedback" style="display:none;"></div>
+      <p class="hint">La chiave API non viene inclusa nel backup per sicurezza: andrà inserita manualmente su ogni telefono.</p>
     </div>
   </section>
 
 </div>
+
+<!-- Player audio nascosto per riprodurre gli audio salvati -->
+<audio id="savedAudioPlayer" style="display:none;"></audio>
 
 <!-- BOTTOM NAV -->
 <nav class="bottom-nav">
@@ -607,7 +616,7 @@
 <div id="apiModal" class="modal-backdrop" onclick="if(event.target===this) closeApiModal()">
   <div class="modal">
     <h2>⚙️ Impostazioni Audio AI (Gemini API)</h2>
-    <p>Inserisci la tua chiave API di <strong>Google AI Studio</strong> per abilitare l'ascolto e la traduzione vocale di Leo. La chiave resta salvata <strong>solo in questo browser</strong> (<code>localStorage</code>) e non viene inclusa nel file condiviso.</p>
+    <p>Inserisci la tua chiave API di <strong>Google AI Studio</strong> per abilitare l'ascolto e la traduzione vocale di Leo. La chiave resta salvata <strong>solo in questo browser</strong> (<code>localStorage</code>) e non viene inclusa nei backup.</p>
     <label for="apiKeyInput">Gemini API Key</label>
     <input id="apiKeyInput" type="password" placeholder="AIza...">
     <label for="modelSelect">Modello Gemini</label>
@@ -1414,6 +1423,8 @@ const STORAGE_KEYS = {
 };
 
 const DEFAULT_MODEL = "gemini-3.5-flash-lite";
+const IDB_NAME = "traduttore_leo_audio_db";
+const IDB_STORE = "audio_clips";
 
 let mediaRecorder = null;
 let audioChunks = [];
@@ -1424,7 +1435,152 @@ let teachTarget = "lessico";
 let lastPerceivedSound = "";
 let lastAiOptions = [];
 let confirmedOptionIdx = -1;
+let audioKeysSet = new Set();
+let audioDbPromise = null;
+let activePlayUrl = null;
 
+/* ==================== INDEXEDDB AUDIO ==================== */
+function openAudioDb() {
+  if (audioDbPromise) return audioDbPromise;
+  audioDbPromise = new Promise((resolve, reject) => {
+    const req = indexedDB.open(IDB_NAME, 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(IDB_STORE)) {
+        db.createObjectStore(IDB_STORE, { keyPath: "id" });
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+  return audioDbPromise;
+}
+
+function makeAudioId(kind, leo) {
+  return `${kind}||${normalize(leo)}`;
+}
+
+async function refreshAudioIndex() {
+  try {
+    const db = await openAudioDb();
+    return new Promise((resolve) => {
+      const tx = db.transaction(IDB_STORE, "readonly");
+      const req = tx.objectStore(IDB_STORE).getAllKeys();
+      req.onsuccess = () => {
+        audioKeysSet = new Set(req.result || []);
+        const statsEl = document.getElementById("audioStats");
+        if (statsEl) statsEl.textContent = `🎙️ Audio salvati: ${audioKeysSet.size}`;
+        resolve(audioKeysSet);
+      };
+      req.onerror = () => resolve(audioKeysSet);
+    });
+  } catch {
+    return audioKeysSet;
+  }
+}
+
+async function saveAudioClip(kind, leo, blob) {
+  if (!blob) return;
+  const db = await openAudioDb();
+  const id = makeAudioId(kind, leo);
+  const record = {
+    id,
+    kind,
+    leo,
+    mimeType: blob.type || "audio/webm",
+    blob,
+    updatedAt: new Date().toISOString()
+  };
+  await new Promise((resolve, reject) => {
+    const tx = db.transaction(IDB_STORE, "readwrite");
+    tx.objectStore(IDB_STORE).put(record);
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error);
+  });
+  await refreshAudioIndex();
+}
+
+async function getAudioClip(id) {
+  const db = await openAudioDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(IDB_STORE, "readonly");
+    const req = tx.objectStore(IDB_STORE).get(id);
+    req.onsuccess = () => resolve(req.result || null);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function getAllAudioClips() {
+  const db = await openAudioDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(IDB_STORE, "readonly");
+    const req = tx.objectStore(IDB_STORE).getAll();
+    req.onsuccess = () => resolve(req.result || []);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function clearAllAudioClips() {
+  const db = await openAudioDb();
+  await new Promise((resolve, reject) => {
+    const tx = db.transaction(IDB_STORE, "readwrite");
+    tx.objectStore(IDB_STORE).clear();
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error);
+  });
+  await refreshAudioIndex();
+}
+
+async function playSavedAudio(id) {
+  try {
+    const clip = await getAudioClip(id);
+    if (!clip || !clip.blob) return;
+    const player = document.getElementById("savedAudioPlayer");
+    if (activePlayUrl) URL.revokeObjectURL(activePlayUrl);
+    activePlayUrl = URL.createObjectURL(clip.blob);
+    player.src = activePlayUrl;
+    await player.play();
+  } catch (err) {
+    alert("Impossibile riprodurre l'audio: " + (err.message || err));
+  }
+}
+
+async function downloadSavedAudio(id, leoLabel) {
+  try {
+    const clip = await getAudioClip(id);
+    if (!clip || !clip.blob) return;
+    const mime = clip.mimeType || clip.blob.type || "audio/webm";
+    let ext = "webm";
+    if (mime.includes("mp4") || mime.includes("m4a")) ext = "m4a";
+    else if (mime.includes("ogg")) ext = "ogg";
+    else if (mime.includes("wav")) ext = "wav";
+    else if (mime.includes("mpeg") || mime.includes("mp3")) ext = "mp3";
+    const safeName = (leoLabel || "leo_audio").toLowerCase().replace(/[^a-z0-9_-]+/gi, "_");
+    const url = URL.createObjectURL(clip.blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `leo_${safeName}.${ext}`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  } catch (err) {
+    alert("Errore nel download dell'audio: " + (err.message || err));
+  }
+}
+
+function audioButtonsHtml(kind, leo) {
+  const id = makeAudioId(kind, leo);
+  if (!audioKeysSet.has(id)) return "";
+  const idEsc = jsAttr(id);
+  const leoEsc = jsAttr(leo);
+  return `<div>
+    <button class="audio-pill" onclick="playSavedAudio('${idEsc}')">▶️ Ascolta</button>
+    <button class="audio-pill dl" title="Scarica file audio" onclick="downloadSavedAudio('${idEsc}', '${leoEsc}')">⬇️</button>
+  </div>`;
+}
+
+/* ==================== LOCAL STORAGE HELPERS ==================== */
 function readJson(key, fallback) {
   try {
     const val = localStorage.getItem(key);
@@ -1458,12 +1614,7 @@ function saveDeletedMondo(arr) { writeJson(STORAGE_KEYS.deletedMondo, arr); }
 
 function getAllLessico() {
   const custom = getCustomLessico().map((x, idx) => ({
-    leo: x.leo,
-    it: x.it,
-    source: "custom",
-    ref: idx,
-    isCustom: true,
-    isEdited: false
+    leo: x.leo, it: x.it, source: "custom", ref: idx, isCustom: true, isEdited: false
   }));
   const edited = getEditedLessico();
   const deletedSet = new Set(getDeletedLessico());
@@ -1485,12 +1636,7 @@ function getAllLessico() {
 
 function getAllFrasi() {
   const custom = getCustomFrasi().map((x, idx) => ({
-    leo: x.leo,
-    it: x.it,
-    source: "custom",
-    ref: idx,
-    isCustom: true,
-    isEdited: false
+    leo: x.leo, it: x.it, source: "custom", ref: idx, isCustom: true, isEdited: false
   }));
   const edited = getEditedFrasi();
   const deletedSet = new Set(getDeletedFrasi());
@@ -1534,12 +1680,7 @@ function getMergedMondo() {
   getCustomMondo().forEach((x, idx) => {
     if (!map.has(x.cat)) map.set(x.cat, []);
     map.get(x.cat).push({
-      cat: x.cat,
-      name: x.name,
-      source: "custom",
-      ref: idx,
-      isCustom: true,
-      isEdited: false
+      cat: x.cat, name: x.name, source: "custom", ref: idx, isCustom: true, isEdited: false
     });
   });
   return Array.from(map.entries()).map(([cat, items]) => ({ cat, items }));
@@ -1548,10 +1689,13 @@ function getMergedMondo() {
 function updateHeaderAndBadge() {
   const totalLess = BASE_LESSICO.length + getCustomLessico().length - getDeletedLessico().length;
   const totalFrasi = BASE_FRASI.length + getCustomFrasi().length - getDeletedFrasi().length;
-  const mondoMod = getCustomMondo().length + Object.keys(getEditedMondo()).length + getDeletedMondo().length;
+  const audioCount = audioKeysSet.size;
   let sub = `${totalLess} parole · ${totalFrasi} frasi`;
-  if (mondoMod > 0) sub += ` · Mondo mod.`;
+  if (audioCount > 0) sub += ` · ${audioCount} audio`;
   document.getElementById("headerSubtitle").textContent = sub;
+
+  const statsEl = document.getElementById("audioStats");
+  if (statsEl) statsEl.textContent = `🎙️ Audio salvati: ${audioCount}`;
 
   const key = localStorage.getItem(STORAGE_KEYS.apiKey) || "";
   const model = localStorage.getItem(STORAGE_KEYS.model) || DEFAULT_MODEL;
@@ -1602,6 +1746,7 @@ function clearApiKey() {
   closeApiModal();
 }
 
+/* ==================== EDIT / DELETE ==================== */
 function openEditLessico(source, ref) {
   const item = getAllLessico().find(x => x.source === source && x.ref === ref);
   if (!item) return;
@@ -1728,15 +1873,9 @@ function deleteLessicoItem(source, ref) {
     saveCustomLessico(list);
   } else {
     const del = getDeletedLessico();
-    if (!del.includes(ref)) {
-      del.push(ref);
-      saveDeletedLessico(del);
-    }
+    if (!del.includes(ref)) { del.push(ref); saveDeletedLessico(del); }
     const edited = getEditedLessico();
-    if (edited[String(ref)]) {
-      delete edited[String(ref)];
-      saveEditedLessico(edited);
-    }
+    if (edited[String(ref)]) { delete edited[String(ref)]; saveEditedLessico(edited); }
   }
   updateHeaderAndBadge();
   renderLessico();
@@ -1751,15 +1890,9 @@ function deleteFraseItem(source, ref) {
     saveCustomFrasi(list);
   } else {
     const del = getDeletedFrasi();
-    if (!del.includes(ref)) {
-      del.push(ref);
-      saveDeletedFrasi(del);
-    }
+    if (!del.includes(ref)) { del.push(ref); saveDeletedFrasi(del); }
     const edited = getEditedFrasi();
-    if (edited[String(ref)]) {
-      delete edited[String(ref)];
-      saveEditedFrasi(edited);
-    }
+    if (edited[String(ref)]) { delete edited[String(ref)]; saveEditedFrasi(edited); }
   }
   updateHeaderAndBadge();
   renderFrasi();
@@ -1775,23 +1908,17 @@ function deleteMondoItem(source, ref) {
   } else {
     const key = String(ref);
     const del = getDeletedMondo();
-    if (!del.includes(key)) {
-      del.push(key);
-      saveDeletedMondo(del);
-    }
+    if (!del.includes(key)) { del.push(key); saveDeletedMondo(del); }
     const edited = getEditedMondo();
-    if (Object.prototype.hasOwnProperty.call(edited, key)) {
-      delete edited[key];
-      saveEditedMondo(edited);
-    }
+    if (Object.prototype.hasOwnProperty.call(edited, key)) { delete edited[key]; saveEditedMondo(edited); }
   }
   updateHeaderAndBadge();
   renderMondo();
   runSearch();
 }
 
-function resetAllLocalChanges() {
-  if (!confirm("Vuoi ripristinare Lessico, Frasi complete e Mondo originali eliminando tutte le aggiunte, modifiche ed eliminazioni locali? (La chiave API resterà salvata.)")) return;
+async function resetAllLocalChanges() {
+  if (!confirm("Vuoi ripristinare Lessico, Frasi complete e Mondo originali eliminando tutte le aggiunte, modifiche, eliminazioni e gli AUDIO salvati localmente? (La chiave API resterà salvata.)")) return;
   localStorage.removeItem(STORAGE_KEYS.customLessico);
   localStorage.removeItem(STORAGE_KEYS.editedLessico);
   localStorage.removeItem(STORAGE_KEYS.deletedLessico);
@@ -1801,22 +1928,29 @@ function resetAllLocalChanges() {
   localStorage.removeItem(STORAGE_KEYS.customMondo);
   localStorage.removeItem(STORAGE_KEYS.editedMondo);
   localStorage.removeItem(STORAGE_KEYS.deletedMondo);
+  try { await clearAllAudioClips(); } catch {}
   updateHeaderAndBadge();
   renderLessico();
   renderFrasi();
   renderMondo();
   runSearch();
-  document.getElementById("addFeedback").innerHTML = `<div class="result-box ai">↺ Dati locali ripristinati alla versione di partenza.</div>`;
+  showBackupFeedback("↺ Dati e audio locali ripristinati alla versione di partenza.", "ai");
 }
 
+/* ==================== NORMALIZE & HELPERS ==================== */
 function normalize(s) {
   return (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[-\s?.,!()]/g, "");
 }
-
 function jsAttr(str) {
   return String(str).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
 }
+function escapeHtml(str) {
+  return (str || "").replace(/[&<>"']/g, m => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+  }[m]));
+}
 
+/* ==================== UPSERT & AI OPTIONS ==================== */
 function upsertLeoEntry(leo, it, target) {
   const nLeo = normalize(leo);
   let actionLabel = "Aggiunta";
@@ -1839,7 +1973,6 @@ function upsertLeoEntry(leo, it, target) {
       list.unshift({ leo, it });
       saveCustomLessico(list);
     }
-    renderLessico();
   } else {
     const existing = getAllFrasi().find(x => normalize(x.leo) === nLeo);
     if (existing) {
@@ -1858,11 +1991,7 @@ function upsertLeoEntry(leo, it, target) {
       list.unshift({ leo, it });
       saveCustomFrasi(list);
     }
-    renderFrasi();
   }
-
-  updateHeaderAndBadge();
-  runSearch();
   return actionLabel;
 }
 
@@ -1878,7 +2007,7 @@ function renderAiOptions(perceived, options) {
     const isConfirmed = idx === confirmedOptionIdx;
     const kind = opt.tipo === "frasi" ? "frasi" : "lessico";
     const kindLabel = kind === "frasi" ? "💬 Frase" : "📖 Lessico";
-    const btnLabel = isConfirmed ? "✅ Salvata come risposta giusta!" : "✅ È questa!";
+    const btnLabel = isConfirmed ? "✅ Salvata con audio!" : "✅ È questa!";
     html += `
       <div class="option-card ${isConfirmed ? "confirmed" : ""}">
         <div class="option-top">
@@ -1898,7 +2027,7 @@ function renderAiOptions(perceived, options) {
   container.style.display = "block";
 }
 
-function confirmAiOption(idx) {
+async function confirmAiOption(idx) {
   const opt = lastAiOptions[idx];
   if (!opt) return;
   const leo = (opt.leo || lastPerceivedSound || "").trim();
@@ -1907,52 +2036,50 @@ function confirmAiOption(idx) {
   if (!leo || !it) return;
 
   const actionLabel = upsertLeoEntry(leo, it, target);
+  let audioSavedMsg = "";
+  if (currentAudioBlob) {
+    try {
+      await saveAudioClip(target, leo, currentAudioBlob);
+      audioSavedMsg = " + 🎙️ audio salvato";
+    } catch {}
+  }
   confirmedOptionIdx = idx;
+  updateHeaderAndBadge();
+  renderLessico();
+  renderFrasi();
+  runSearch();
   renderAiOptions(lastPerceivedSound, lastAiOptions);
   closeTeachPanel();
 
   const destLabel = target === "frasi" ? "Frasi complete" : "Lessico";
-  showTeachFeedback(`✅ ${actionLabel} in ${destLabel}: "${leo}" → "${it}". L'app ne terrà conto dalla prossima registrazione!`, "ok");
+  showTeachFeedback(`✅ ${actionLabel} in ${destLabel}: "${leo}" → "${it}"${audioSavedMsg}. L'app ne terrà conto dalla prossima registrazione!`, "ok");
 }
 
 function toggleTeachPanel() {
   const panel = document.getElementById("teachPanel");
-  const isOpen = panel.style.display === "block";
-  if (isOpen) {
-    closeTeachPanel();
-    return;
-  }
+  if (panel.style.display === "block") { closeTeachPanel(); return; }
   const leoInput = document.getElementById("teachLeo");
-  if (!leoInput.value.trim() && lastPerceivedSound) {
-    leoInput.value = lastPerceivedSound;
-  }
-  if (leoInput.value.trim().split(/\s+/).length >= 3) {
-    setTeachTarget("frasi");
-  } else {
-    setTeachTarget("lessico");
-  }
+  if (!leoInput.value.trim() && lastPerceivedSound) leoInput.value = lastPerceivedSound;
+  if (leoInput.value.trim().split(/\s+/).length >= 3) setTeachTarget("frasi");
+  else setTeachTarget("lessico");
   panel.style.display = "block";
   document.getElementById("teachIt").focus();
 }
-
 function closeTeachPanel() {
   document.getElementById("teachPanel").style.display = "none";
 }
-
 function setTeachTarget(target) {
   teachTarget = target;
   document.getElementById("teachTargetLessico").classList.toggle("active", target === "lessico");
   document.getElementById("teachTargetFrasi").classList.toggle("active", target === "frasi");
 }
-
 function showTeachFeedback(text, type) {
   const fb = document.getElementById("teachFeedback");
   fb.className = "result-box " + type;
   fb.textContent = text;
   fb.style.display = "block";
 }
-
-function saveTeachCorrection() {
+async function saveTeachCorrection() {
   const leo = document.getElementById("teachLeo").value.trim();
   const it = document.getElementById("teachIt").value.trim();
   if (!leo || !it) {
@@ -1960,21 +2087,30 @@ function saveTeachCorrection() {
     return;
   }
   const actionLabel = upsertLeoEntry(leo, it, teachTarget);
+  let audioSavedMsg = "";
+  if (currentAudioBlob) {
+    try {
+      await saveAudioClip(teachTarget, leo, currentAudioBlob);
+      audioSavedMsg = " + 🎙️ audio salvato";
+    } catch {}
+  }
   confirmedOptionIdx = -1;
+  updateHeaderAndBadge();
+  renderLessico();
+  renderFrasi();
+  runSearch();
   if (lastAiOptions.length > 0) renderAiOptions(lastPerceivedSound, lastAiOptions);
   closeTeachPanel();
   document.getElementById("teachIt").value = "";
   const destLabel = teachTarget === "frasi" ? "Frasi complete" : "Lessico";
-  showTeachFeedback(`✅ ${actionLabel} in ${destLabel}: "${leo}" → "${it}". L'app ne terrà conto dalla prossima registrazione!`, "ok");
+  showTeachFeedback(`✅ ${actionLabel} in ${destLabel}: "${leo}" → "${it}"${audioSavedMsg}. L'app ne terrà conto dalla prossima registrazione!`, "ok");
 }
 
+/* ==================== RENDERING ==================== */
 function runSearch() {
   const q = document.getElementById("searchInput").value.trim();
   const box = document.getElementById("searchResults");
-  if (!q) {
-    box.innerHTML = "";
-    return;
-  }
+  if (!q) { box.innerHTML = ""; return; }
   const nq = normalize(q);
 
   const exact = [];
@@ -1995,9 +2131,7 @@ function runSearch() {
   const mondoMatches = [];
   getMergedMondo().forEach(g => {
     g.items.forEach(it => {
-      if (normalize(it.name).includes(nq) || normalize(g.cat).includes(nq)) {
-        mondoMatches.push(it);
-      }
+      if (normalize(it.name).includes(nq) || normalize(g.cat).includes(nq)) mondoMatches.push(it);
     });
   });
 
@@ -2016,6 +2150,7 @@ function runSearch() {
         <div>
           <div class="leo-word">${escapeHtml(it.leo)}${kindTag}${tag}${badge}</div>
           <div class="it-word">${escapeHtml(it.it)}</div>
+          ${audioButtonsHtml(it.kind, it.leo)}
         </div>
         <div class="item-actions">
           <button class="icon-btn" title="Modifica" onclick="${editFn}('${it.source}', ${it.ref})">✏️</button>
@@ -2040,10 +2175,7 @@ function renderLessico() {
   const filter = normalize(document.getElementById("lessicoFilter").value);
   const all = getAllLessico().filter(it => !filter || normalize(it.leo).includes(filter) || normalize(it.it).includes(filter));
   const box = document.getElementById("lessicoList");
-  if (all.length === 0) {
-    box.innerHTML = `<p class="hint">Nessuna parola trovata.</p>`;
-    return;
-  }
+  if (all.length === 0) { box.innerHTML = `<p class="hint">Nessuna parola trovata.</p>`; return; }
   box.innerHTML = all.map(it => {
     const tag = it.isCustom ? `<span class="tag-new">NUOVA</span>` : (it.isEdited ? `<span class="tag-edit">MOD</span>` : "");
     return `
@@ -2051,6 +2183,7 @@ function renderLessico() {
         <div>
           <div class="leo-word">${escapeHtml(it.leo)}${tag}</div>
           <div class="it-word">${escapeHtml(it.it)}</div>
+          ${audioButtonsHtml("lessico", it.leo)}
         </div>
         <div class="item-actions">
           <button class="icon-btn" title="Modifica" onclick="openEditLessico('${it.source}', ${it.ref})">✏️</button>
@@ -2065,10 +2198,7 @@ function renderFrasi() {
   const filter = normalize(document.getElementById("frasiFilter").value);
   const all = getAllFrasi().filter(it => !filter || normalize(it.leo).includes(filter) || normalize(it.it).includes(filter));
   const box = document.getElementById("frasiList");
-  if (all.length === 0) {
-    box.innerHTML = `<p class="hint">Nessuna frase completa trovata.</p>`;
-    return;
-  }
+  if (all.length === 0) { box.innerHTML = `<p class="hint">Nessuna frase completa trovata.</p>`; return; }
   box.innerHTML = all.map(it => {
     const tag = it.isCustom ? `<span class="tag-new">NUOVA</span>` : (it.isEdited ? `<span class="tag-edit">MOD</span>` : "");
     return `
@@ -2076,6 +2206,7 @@ function renderFrasi() {
         <div>
           <div class="leo-word">${escapeHtml(it.leo)}${tag}</div>
           <div class="it-word">${escapeHtml(it.it)}</div>
+          ${audioButtonsHtml("frasi", it.leo)}
         </div>
         <div class="item-actions">
           <button class="icon-btn" title="Modifica" onclick="openEditFrase('${it.source}', ${it.ref})">✏️</button>
@@ -2124,50 +2255,175 @@ function addLessicoEntry() {
   const leo = document.getElementById("newLeo").value.trim();
   const it = document.getElementById("newIt").value.trim();
   const fb = document.getElementById("addFeedback");
-  if (!leo || !it) {
-    fb.innerHTML = `<div class="result-box error">Inserisci sia come la dice Leo sia il significato in italiano.</div>`;
-    return;
-  }
+  if (!leo || !it) { fb.innerHTML = `<div class="result-box error">Inserisci sia come la dice Leo sia il significato in italiano.</div>`; return; }
   const list = getCustomLessico();
   list.unshift({ leo, it });
   saveCustomLessico(list);
   document.getElementById("newLeo").value = "";
   document.getElementById("newIt").value = "";
   updateHeaderAndBadge();
-  fb.innerHTML = `<div class="result-box ai">✅ Aggiunta al Lessico: <strong>${escapeHtml(leo)}</strong> → ${escapeHtml(it)}</div>`;
+  fb.innerHTML = `<div class="result-box ok">✅ Aggiunta al Lessico: <strong>${escapeHtml(leo)}</strong> → ${escapeHtml(it)}</div>`;
 }
 
 function addFraseEntry() {
   const leo = document.getElementById("newFraseLeo").value.trim();
   const it = document.getElementById("newFraseIt").value.trim();
   const fb = document.getElementById("addFeedback");
-  if (!leo || !it) {
-    fb.innerHTML = `<div class="result-box error">Inserisci sia la frase come la dice Leo sia il significato in italiano.</div>`;
-    return;
-  }
+  if (!leo || !it) { fb.innerHTML = `<div class="result-box error">Inserisci sia la frase come la dice Leo sia il significato in italiano.</div>`; return; }
   const list = getCustomFrasi();
   list.unshift({ leo, it });
   saveCustomFrasi(list);
   document.getElementById("newFraseLeo").value = "";
   document.getElementById("newFraseIt").value = "";
   updateHeaderAndBadge();
-  fb.innerHTML = `<div class="result-box ai">✅ Aggiunta a Frasi complete: <strong>${escapeHtml(leo)}</strong> → ${escapeHtml(it)}</div>`;
+  fb.innerHTML = `<div class="result-box ok">✅ Aggiunta a Frasi complete: <strong>${escapeHtml(leo)}</strong> → ${escapeHtml(it)}</div>`;
 }
 
 function addMondoEntry() {
   const cat = document.getElementById("newMondoCat").value;
   const name = document.getElementById("newMondoVal").value.trim();
   const fb = document.getElementById("addFeedback");
-  if (!name) {
-    fb.innerHTML = `<div class="result-box error">Scrivi il nome o l'elemento da aggiungere al Mondo di Leo.</div>`;
-    return;
-  }
+  if (!name) { fb.innerHTML = `<div class="result-box error">Scrivi il nome o l'elemento da aggiungere al Mondo di Leo.</div>`; return; }
   const list = getCustomMondo();
   list.push({ cat, name });
   saveCustomMondo(list);
   document.getElementById("newMondoVal").value = "";
   updateHeaderAndBadge();
-  fb.innerHTML = `<div class="result-box ai">✅ Aggiunto al Mondo (<strong>${escapeHtml(cat)}</strong>): <strong>${escapeHtml(name)}</strong></div>`;
+  fb.innerHTML = `<div class="result-box ok">✅ Aggiunto al Mondo (<strong>${escapeHtml(cat)}</strong>): <strong>${escapeHtml(name)}</strong></div>`;
+}
+
+/* ==================== EXPORT / IMPORT ==================== */
+function showBackupFeedback(text, type) {
+  const el = document.getElementById("backupFeedback");
+  el.className = "result-box " + type;
+  el.textContent = text;
+  el.style.display = "block";
+}
+
+function blobToBase64(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => resolve(reader.result.split(",")[1]);
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
+}
+
+function base64ToBlob(base64, mimeType) {
+  const byteChars = atob(base64);
+  const byteNumbers = new Array(byteChars.length);
+  for (let i = 0; i < byteChars.length; i++) {
+    byteNumbers[i] = byteChars.charCodeAt(i);
+  }
+  return new Blob([new Uint8Array(byteNumbers)], { type: mimeType || "audio/webm" });
+}
+
+async function exportFullBackup() {
+  try {
+    showBackupFeedback("⏳ Preparo il backup completo con gli audio...", "loading");
+    const clips = await getAllAudioClips();
+    const audioExport = [];
+    for (const c of clips) {
+      if (!c.blob) continue;
+      const base64 = await blobToBase64(c.blob);
+      audioExport.push({
+        id: c.id,
+        kind: c.kind,
+        leo: c.leo,
+        mimeType: c.mimeType || c.blob.type || "audio/webm",
+        updatedAt: c.updatedAt || new Date().toISOString(),
+        dataBase64: base64
+      });
+    }
+
+    const payload = {
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      localData: {
+        customLessico: getCustomLessico(),
+        editedLessico: getEditedLessico(),
+        deletedLessico: getDeletedLessico(),
+        customFrasi: getCustomFrasi(),
+        editedFrasi: getEditedFrasi(),
+        deletedFrasi: getDeletedFrasi(),
+        customMondo: getCustomMondo(),
+        editedMondo: getEditedMondo(),
+        deletedMondo: getDeletedMondo()
+      },
+      audioClips: audioExport
+    };
+
+    const blob = new Blob([JSON.stringify(payload)], { type: "application/json;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "traduttore_leo_backup_completo.json";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showBackupFeedback(`✅ Backup esportato! Include tutte le modifiche e ${audioExport.length} file audio.`, "ok");
+  } catch (err) {
+    showBackupFeedback("Errore durante l'esportazione: " + (err.message || err), "error");
+  }
+}
+
+async function importFullBackup(e) {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  try {
+    showBackupFeedback("⏳ Importo il backup completo...", "loading");
+    const text = await file.text();
+    const payload = JSON.parse(text);
+    if (!payload || !payload.localData) {
+      showBackupFeedback("File di backup non valido.", "error");
+      return;
+    }
+    const d = payload.localData;
+    saveCustomLessico(d.customLessico || []);
+    saveEditedLessico(d.editedLessico || {});
+    saveDeletedLessico(d.deletedLessico || []);
+    saveCustomFrasi(d.customFrasi || []);
+    saveEditedFrasi(d.editedFrasi || {});
+    saveDeletedFrasi(d.deletedFrasi || []);
+    saveCustomMondo(d.customMondo || []);
+    saveEditedMondo(d.editedMondo || {});
+    saveDeletedMondo(d.deletedMondo || []);
+
+    let importedAudio = 0;
+    if (Array.isArray(payload.audioClips)) {
+      const db = await openAudioDb();
+      for (const c of payload.audioClips) {
+        if (!c.id || !c.dataBase64) continue;
+        const blob = base64ToBlob(c.dataBase64, c.mimeType);
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, "readwrite");
+          tx.objectStore(IDB_STORE).put({
+            id: c.id,
+            kind: c.kind || "lessico",
+            leo: c.leo || "",
+            mimeType: c.mimeType || "audio/webm",
+            blob,
+            updatedAt: c.updatedAt || new Date().toISOString()
+          });
+          tx.oncomplete = resolve;
+          tx.onerror = () => reject(tx.error);
+        });
+        importedAudio++;
+      }
+    }
+
+    await refreshAudioIndex();
+    updateHeaderAndBadge();
+    renderLessico();
+    renderFrasi();
+    renderMondo();
+    runSearch();
+    showBackupFeedback(`✅ Backup importato con successo! Ripristinate tutte le voci e ${importedAudio} registrazioni audio.`, "ok");
+  } catch (err) {
+    showBackupFeedback("Errore durante l'importazione: " + (err.message || err), "error");
+  }
 }
 
 function exportForNotebookLM() {
@@ -2177,21 +2433,15 @@ function exportForNotebookLM() {
 
   let txt = "NOTA: Le parole sono trascritte letteralmente come vengono pronunciate nella lingua italiana, anche se alcune possono essere riferite a parole nella lingua inglese.\n\n";
   txt += "LESSICO\n\n";
-  allLessico.forEach(item => {
-    txt += `${item.leo}: ${item.it}\n`;
-  });
+  allLessico.forEach(item => { txt += `${item.leo}: ${item.it}\n`; });
 
   txt += "\n\nFRASI COMPLETE\n\n";
-  allFrasi.forEach(item => {
-    txt += `${item.leo}: ${item.it}\n`;
-  });
+  allFrasi.forEach(item => { txt += `${item.leo}: ${item.it}\n`; });
 
   txt += "\n\nMONDO DI LEO\n\n";
   allMondo.forEach(g => {
     txt += `${g.cat}:\n`;
-    g.items.forEach(it => {
-      txt += `* ${it.name}\n`;
-    });
+    g.items.forEach(it => { txt += `* ${it.name}\n`; });
     txt += "\n";
   });
 
@@ -2206,22 +2456,11 @@ function exportForNotebookLM() {
   URL.revokeObjectURL(url);
 }
 
-function escapeHtml(str) {
-  return (str || "").replace(/[&<>"']/g, m => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
-  }[m]));
-}
-
+/* ==================== RECORDING & GEMINI ==================== */
 async function toggleRecording() {
   const apiKey = localStorage.getItem(STORAGE_KEYS.apiKey);
-  if (!apiKey) {
-    openApiModal();
-    return;
-  }
-  if (isRecording) {
-    mediaRecorder.stop();
-    return;
-  }
+  if (!apiKey) { openApiModal(); return; }
+  if (isRecording) { mediaRecorder.stop(); return; }
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     audioChunks = [];
@@ -2256,10 +2495,7 @@ async function handleAudioFile(e) {
   const file = e.target.files[0];
   if (!file) return;
   const apiKey = localStorage.getItem(STORAGE_KEYS.apiKey);
-  if (!apiKey) {
-    openApiModal();
-    return;
-  }
+  if (!apiKey) { openApiModal(); return; }
   currentAudioBlob = file;
   showAudioPreview(file);
   await analyzeAudioWithGemini(file);
@@ -2278,15 +2514,6 @@ function showAiResult(text, type) {
   box.style.display = "block";
 }
 
-function blobToBase64(blob) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onloadend = () => resolve(reader.result.split(",")[1]);
-    reader.onerror = reject;
-    reader.readAsDataURL(blob);
-  });
-}
-
 function parseAiJson(raw) {
   if (!raw) return null;
   let cleaned = raw.trim();
@@ -2294,9 +2521,7 @@ function parseAiJson(raw) {
   if (fenceMatch) cleaned = fenceMatch[1].trim();
   try {
     const parsed = JSON.parse(cleaned);
-    if (parsed && Array.isArray(parsed.opzioni) && parsed.opzioni.length > 0) {
-      return parsed;
-    }
+    if (parsed && Array.isArray(parsed.opzioni) && parsed.opzioni.length > 0) return parsed;
   } catch {}
   return null;
 }
@@ -2409,11 +2634,15 @@ Usa "tipo": "frasi" se la risposta è una frase completa o un'espressione di pi�
   }
 }
 
-populateMondoCategories();
-updateHeaderAndBadge();
-renderLessico();
-renderFrasi();
-renderMondo();
+/* ==================== INIT ==================== */
+(async function init() {
+  populateMondoCategories();
+  await refreshAudioIndex();
+  updateHeaderAndBadge();
+  renderLessico();
+  renderFrasi();
+  renderMondo();
+})();
 </script>
 </body>
 </html>
