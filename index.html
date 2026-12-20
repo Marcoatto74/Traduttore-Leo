@@ -145,6 +145,12 @@
     gap: 10px;
   }
   .list-item:last-child { border-bottom: none; }
+  .item-actions {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    flex-shrink: 0;
+  }
   .leo-word { font-weight: 700; color: #1e40af; font-size: 0.98rem; }
   .it-word { color: #334155; font-size: 0.92rem; }
   .tag-new {
@@ -157,15 +163,28 @@
     margin-left: 6px;
     vertical-align: middle;
   }
-  .del-btn {
+  .tag-edit {
+    background: #fef3c7;
+    color: #b45309;
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 6px;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+  .icon-btn {
     background: transparent;
     border: none;
-    color: #94a3b8;
+    color: #64748b;
     font-size: 1rem;
     cursor: pointer;
-    padding: 4px 8px;
+    padding: 6px 7px;
+    border-radius: 8px;
+    line-height: 1;
   }
-  .del-btn:hover { color: #dc2626; }
+  .icon-btn:hover { background: #f1f5f9; color: #0f172a; }
+  .icon-btn.del:hover { background: var(--danger-bg); color: var(--danger); }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
   .chip {
     background: #f1f5f9;
@@ -175,18 +194,26 @@
     font-size: 0.84rem;
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: 6px;
   }
   .chip.custom { background: #eff6ff; border-color: #bfdbfe; color: #1e40af; font-weight: 600; }
+  .chip.edited { background: #fffbeb; border-color: #fde68a; color: #92400e; font-weight: 600; }
+  .chip .chip-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: 2px;
+  }
   .chip button {
     background: none;
     border: none;
     color: #64748b;
-    padding: 0;
-    font-size: 0.9rem;
+    padding: 0 2px;
+    font-size: 0.82rem;
     cursor: pointer;
     line-height: 1;
   }
+  .chip button:hover { color: #0f172a; }
   .rule-card {
     padding: 10px 12px;
     border-radius: 10px;
@@ -270,7 +297,7 @@
   }
   .modal h2 { margin: 0 0 6px; font-size: 1.1rem; }
   .modal p { font-size: 0.84rem; color: var(--muted); line-height: 1.45; margin: 0 0 12px; }
-  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; flex-wrap: wrap; }
   .hint { font-size: 0.78rem; color: var(--muted); margin-top: 8px; line-height: 1.4; }
   .match-pill {
     display: inline-block;
@@ -340,7 +367,7 @@
         <h2 style="margin:0;">Il Mondo di Leo</h2>
         <button class="btn btn-outline" style="padding:7px 10px; font-size:0.78rem;" onclick="exportForNotebookLM()">📥 Esporta</button>
       </div>
-      <p class="desc">Persone, animali, cartoni, giocattoli, luoghi, auto e cibi che Leo conosce e nomina spesso. Le voci aggiunte da te sono evidenziate in blu.</p>
+      <p class="desc">Persone, animali, cartoni, giocattoli, luoghi, auto e cibi che Leo conosce. Tocca ✏️ per modificare o × per eliminare qualsiasi voce (le modifiche restano su questo telefono).</p>
       <input id="mondoFilter" type="text" placeholder="Cerca nel mondo di Leo..." oninput="renderMondo()">
     </div>
     <div id="mondoList"></div>
@@ -412,9 +439,10 @@
 
     <div class="card">
       <h2>Condivisione e backup</h2>
-      <p class="desc">Le voci aggiunte qui restano salvate nel tuo browser. Tocca il pulsante sotto per scaricare un file <strong>.txt</strong> unico con sia il Lessico sia il Mondo aggiornati.</p>
-      <button class="btn btn-outline" style="width:100%;" onclick="exportForNotebookLM()">📥 Esporta Lessico + Mondo (.txt)</button>
-      <p class="hint">Per condividere le nuove voci con tutti, invia questo file <strong>.txt</strong> per aggiornare <code>index.html</code> su GitHub.</p>
+      <p class="desc">Tutte le aggiunte, modifiche ed eliminazioni restano salvate nel tuo browser. Tocca il pulsante sotto per scaricare un file <strong>.txt</strong> unico aggiornato con sia il Lessico sia il Mondo.</p>
+      <button class="btn btn-outline" style="width:100%; margin-bottom:8px;" onclick="exportForNotebookLM()">📥 Esporta Lessico + Mondo (.txt)</button>
+      <button class="btn btn-danger" style="width:100%; font-size:0.86rem; padding:10px;" onclick="resetAllLocalChanges()">↺ Ripristina modifiche ed eliminazioni locali</button>
+      <p class="hint">Per condividere le modifiche con tutti, invia il file <strong>.txt</strong> esportato per aggiornare <code>index.html</code> su GitHub.</p>
     </div>
   </section>
 
@@ -446,6 +474,30 @@
       <button class="btn btn-outline" onclick="clearApiKey()">Rimuovi</button>
       <button class="btn btn-secondary" onclick="closeApiModal()">Chiudi</button>
       <button class="btn btn-primary" style="flex:0 0 auto;" onclick="saveApiSettings()">Salva</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL MODIFICA -->
+<div id="editModal" class="modal-backdrop" onclick="if(event.target===this) closeEditModal()">
+  <div class="modal">
+    <h2 id="editModalTitle">Modifica voce</h2>
+    <div id="editModalLessicoFields" style="display:none;">
+      <label for="editLeoInput">Come la dice Leo</label>
+      <input id="editLeoInput" type="text">
+      <label for="editItInput">Significato in italiano</label>
+      <input id="editItInput" type="text">
+    </div>
+    <div id="editModalMondoFields" style="display:none;">
+      <label for="editMondoCatInput">Categoria</label>
+      <input id="editMondoCatInput" type="text" disabled style="background:#f1f5f9; color:#64748b;">
+      <label for="editMondoNameInput">Nome o elemento</label>
+      <input id="editMondoNameInput" type="text">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-danger" style="margin-right:auto;" onclick="deleteFromEditModal()">🗑️ Elimina</button>
+      <button class="btn btn-secondary" onclick="closeEditModal()">Annulla</button>
+      <button class="btn btn-primary" style="flex:0 0 auto;" onclick="saveEditModal()">Salva</button>
     </div>
   </div>
 </div>
@@ -1202,7 +1254,11 @@ const STORAGE_KEYS = {
   apiKey: "leo_gemini_api_key",
   model: "leo_gemini_model",
   customLessico: "leo_custom_lessico_v2",
-  customMondo: "leo_custom_mondo_v1"
+  editedLessico: "leo_edited_lessico_v1",
+  deletedLessico: "leo_deleted_lessico_v1",
+  customMondo: "leo_custom_mondo_v1",
+  editedMondo: "leo_edited_mondo_v1",
+  deletedMondo: "leo_deleted_mondo_v1"
 };
 
 const DEFAULT_MODEL = "gemini-3.5-flash-lite";
@@ -1211,44 +1267,108 @@ let mediaRecorder = null;
 let audioChunks = [];
 let isRecording = false;
 let currentAudioBlob = null;
+let currentEditTarget = null;
 
-function getCustomLessico() {
-  try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.customLessico)) || []; }
-  catch { return []; }
+function readJson(key, fallback) {
+  try {
+    const val = localStorage.getItem(key);
+    return val ? JSON.parse(val) : fallback;
+  } catch { return fallback; }
 }
-function saveCustomLessico(arr) {
-  localStorage.setItem(STORAGE_KEYS.customLessico, JSON.stringify(arr));
+function writeJson(key, val) {
+  localStorage.setItem(key, JSON.stringify(val));
 }
-function getCustomMondo() {
-  try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.customMondo)) || []; }
-  catch { return []; }
-}
-function saveCustomMondo(arr) {
-  localStorage.setItem(STORAGE_KEYS.customMondo, JSON.stringify(arr));
-}
+
+function getCustomLessico() { return readJson(STORAGE_KEYS.customLessico, []); }
+function saveCustomLessico(arr) { writeJson(STORAGE_KEYS.customLessico, arr); }
+function getEditedLessico() { return readJson(STORAGE_KEYS.editedLessico, {}); }
+function saveEditedLessico(obj) { writeJson(STORAGE_KEYS.editedLessico, obj); }
+function getDeletedLessico() { return readJson(STORAGE_KEYS.deletedLessico, []); }
+function saveDeletedLessico(arr) { writeJson(STORAGE_KEYS.deletedLessico, arr); }
+
+function getCustomMondo() { return readJson(STORAGE_KEYS.customMondo, []); }
+function saveCustomMondo(arr) { writeJson(STORAGE_KEYS.customMondo, arr); }
+function getEditedMondo() { return readJson(STORAGE_KEYS.editedMondo, {}); }
+function saveEditedMondo(obj) { writeJson(STORAGE_KEYS.editedMondo, obj); }
+function getDeletedMondo() { return readJson(STORAGE_KEYS.deletedMondo, []); }
+function saveDeletedMondo(arr) { writeJson(STORAGE_KEYS.deletedMondo, arr); }
+
 function getAllLessico() {
-  const custom = getCustomLessico().map((x, idx) => ({ ...x, isCustom: true, customIdx: idx }));
-  const base = BASE_LESSICO.map(x => ({ ...x, isCustom: false }));
+  const custom = getCustomLessico().map((x, idx) => ({
+    leo: x.leo,
+    it: x.it,
+    source: "custom",
+    ref: idx,
+    isCustom: true,
+    isEdited: false
+  }));
+  const edited = getEditedLessico();
+  const deletedSet = new Set(getDeletedLessico());
+  const base = [];
+  BASE_LESSICO.forEach((x, idx) => {
+    if (deletedSet.has(idx)) return;
+    const ed = edited[String(idx)];
+    base.push({
+      leo: ed ? ed.leo : x.leo,
+      it: ed ? ed.it : x.it,
+      source: "base",
+      ref: idx,
+      isCustom: false,
+      isEdited: Boolean(ed)
+    });
+  });
   return [...custom, ...base];
 }
+
 function getMergedMondo() {
+  const edited = getEditedMondo();
+  const deletedSet = new Set(getDeletedMondo());
   const map = new Map();
   BASE_MONDO.forEach(g => {
-    map.set(g.cat, g.items.map(name => ({ name, isCustom: false })));
+    const list = [];
+    g.items.forEach((name, idx) => {
+      const key = `${g.cat}||${idx}`;
+      if (deletedSet.has(key)) return;
+      const hasEdit = Object.prototype.hasOwnProperty.call(edited, key);
+      list.push({
+        cat: g.cat,
+        name: hasEdit ? edited[key] : name,
+        source: "base",
+        ref: key,
+        isCustom: false,
+        isEdited: hasEdit
+      });
+    });
+    map.set(g.cat, list);
   });
   getCustomMondo().forEach((x, idx) => {
     if (!map.has(x.cat)) map.set(x.cat, []);
-    map.get(x.cat).push({ name: x.name, isCustom: true, customIdx: idx });
+    map.get(x.cat).push({
+      cat: x.cat,
+      name: x.name,
+      source: "custom",
+      ref: idx,
+      isCustom: true,
+      isEdited: false
+    });
   });
   return Array.from(map.entries()).map(([cat, items]) => ({ cat, items }));
 }
 
 function updateHeaderAndBadge() {
   const cLess = getCustomLessico().length;
-  const totalLess = BASE_LESSICO.length + cLess;
+  const eLess = Object.keys(getEditedLessico()).length;
+  const dLess = getDeletedLessico().length;
+  const totalLess = BASE_LESSICO.length + cLess - dLess;
+  const modCount = cLess + eLess + dLess;
   const cMondo = getCustomMondo().length;
-  let sub = `${totalLess} parole (${cLess} agg.)`;
-  if (cMondo > 0) sub += ` · +${cMondo} Mondo`;
+  const eMondo = Object.keys(getEditedMondo()).length;
+  const dMondo = getDeletedMondo().length;
+  const mondoMod = cMondo + eMondo + dMondo;
+
+  let sub = `${totalLess} parole`;
+  if (modCount > 0) sub += ` (${modCount} mod.)`;
+  if (mondoMod > 0) sub += ` · Mondo (${mondoMod} mod.)`;
   else sub += ` · Trascrizione italiana`;
   document.getElementById("headerSubtitle").textContent = sub;
 
@@ -1300,8 +1420,161 @@ function clearApiKey() {
   closeApiModal();
 }
 
+function openEditLessico(source, ref) {
+  const all = getAllLessico();
+  const item = all.find(x => x.source === source && x.ref === ref);
+  if (!item) return;
+  currentEditTarget = { kind: "lessico", source, ref };
+  document.getElementById("editModalTitle").textContent = "Modifica parola del Lessico";
+  document.getElementById("editModalLessicoFields").style.display = "block";
+  document.getElementById("editModalMondoFields").style.display = "none";
+  document.getElementById("editLeoInput").value = item.leo;
+  document.getElementById("editItInput").value = item.it;
+  document.getElementById("editModal").classList.add("open");
+}
+
+function openEditMondo(source, ref) {
+  const groups = getMergedMondo();
+  let found = null;
+  for (const g of groups) {
+    const it = g.items.find(x => x.source === source && String(x.ref) === String(ref));
+    if (it) { found = it; break; }
+  }
+  if (!found) return;
+  currentEditTarget = { kind: "mondo", source, ref };
+  document.getElementById("editModalTitle").textContent = "Modifica voce del Mondo";
+  document.getElementById("editModalLessicoFields").style.display = "none";
+  document.getElementById("editModalMondoFields").style.display = "block";
+  document.getElementById("editMondoCatInput").value = found.cat;
+  document.getElementById("editMondoNameInput").value = found.name;
+  document.getElementById("editModal").classList.add("open");
+}
+
+function closeEditModal() {
+  document.getElementById("editModal").classList.remove("open");
+  currentEditTarget = null;
+}
+
+function saveEditModal() {
+  if (!currentEditTarget) return;
+  if (currentEditTarget.kind === "lessico") {
+    const leo = document.getElementById("editLeoInput").value.trim();
+    const it = document.getElementById("editItInput").value.trim();
+    if (!leo || !it) return;
+    if (currentEditTarget.source === "custom") {
+      const list = getCustomLessico();
+      if (list[currentEditTarget.ref]) {
+        list[currentEditTarget.ref] = { leo, it };
+        saveCustomLessico(list);
+      }
+    } else {
+      const edited = getEditedLessico();
+      edited[String(currentEditTarget.ref)] = { leo, it };
+      saveEditedLessico(edited);
+    }
+    updateHeaderAndBadge();
+    renderLessico();
+    runSearch();
+  } else {
+    const name = document.getElementById("editMondoNameInput").value.trim();
+    if (!name) return;
+    if (currentEditTarget.source === "custom") {
+      const list = getCustomMondo();
+      const idx = Number(currentEditTarget.ref);
+      if (list[idx]) {
+        list[idx].name = name;
+        saveCustomMondo(list);
+      }
+    } else {
+      const edited = getEditedMondo();
+      edited[String(currentEditTarget.ref)] = name;
+      saveEditedMondo(edited);
+    }
+    updateHeaderAndBadge();
+    renderMondo();
+    runSearch();
+  }
+  closeEditModal();
+}
+
+function deleteFromEditModal() {
+  if (!currentEditTarget) return;
+  if (currentEditTarget.kind === "lessico") {
+    deleteLessicoItem(currentEditTarget.source, currentEditTarget.ref);
+  } else {
+    deleteMondoItem(currentEditTarget.source, currentEditTarget.ref);
+  }
+  closeEditModal();
+}
+
+function deleteLessicoItem(source, ref) {
+  if (!confirm("Vuoi eliminare questa parola dal Lessico su questo telefono?")) return;
+  if (source === "custom") {
+    const list = getCustomLessico();
+    list.splice(ref, 1);
+    saveCustomLessico(list);
+  } else {
+    const del = getDeletedLessico();
+    if (!del.includes(ref)) {
+      del.push(ref);
+      saveDeletedLessico(del);
+    }
+    const edited = getEditedLessico();
+    if (edited[String(ref)]) {
+      delete edited[String(ref)];
+      saveEditedLessico(edited);
+    }
+  }
+  updateHeaderAndBadge();
+  renderLessico();
+  runSearch();
+}
+
+function deleteMondoItem(source, ref) {
+  if (!confirm("Vuoi eliminare questa voce dal Mondo di Leo su questo telefono?")) return;
+  if (source === "custom") {
+    const list = getCustomMondo();
+    list.splice(Number(ref), 1);
+    saveCustomMondo(list);
+  } else {
+    const key = String(ref);
+    const del = getDeletedMondo();
+    if (!del.includes(key)) {
+      del.push(key);
+      saveDeletedMondo(del);
+    }
+    const edited = getEditedMondo();
+    if (Object.prototype.hasOwnProperty.call(edited, key)) {
+      delete edited[key];
+      saveEditedMondo(edited);
+    }
+  }
+  updateHeaderAndBadge();
+  renderMondo();
+  runSearch();
+}
+
+function resetAllLocalChanges() {
+  if (!confirm("Vuoi ripristinare il Lessico e il Mondo originali eliminando tutte le aggiunte, modifiche ed eliminazioni locali? (La chiave API resterà salvata.)")) return;
+  localStorage.removeItem(STORAGE_KEYS.customLessico);
+  localStorage.removeItem(STORAGE_KEYS.editedLessico);
+  localStorage.removeItem(STORAGE_KEYS.deletedLessico);
+  localStorage.removeItem(STORAGE_KEYS.customMondo);
+  localStorage.removeItem(STORAGE_KEYS.editedMondo);
+  localStorage.removeItem(STORAGE_KEYS.deletedMondo);
+  updateHeaderAndBadge();
+  renderLessico();
+  renderMondo();
+  runSearch();
+  document.getElementById("addFeedback").innerHTML = `<div class="result-box ai">↺ Dati locali ripristinati alla versione di partenza.</div>`;
+}
+
 function normalize(s) {
   return (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[-\s?.,!()]/g, "");
+}
+
+function jsAttr(str) {
+  return String(str).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
 }
 
 function runSearch() {
@@ -1326,7 +1599,7 @@ function runSearch() {
   getMergedMondo().forEach(g => {
     g.items.forEach(it => {
       if (normalize(it.name).includes(nq) || normalize(g.cat).includes(nq)) {
-        mondoMatches.push({ cat: g.cat, name: it.name, isCustom: it.isCustom });
+        mondoMatches.push(it);
       }
     });
   });
@@ -1338,13 +1611,24 @@ function runSearch() {
   } else {
     combined.forEach(it => {
       const badge = exact.includes(it) ? `<span class="match-pill">Esatta</span>` : "";
-      const newTag = it.isCustom ? `<span class="tag-new">NUOVA</span>` : "";
-      html += `<div class="list-item"><div><div class="leo-word">${escapeHtml(it.leo)}${newTag}${badge}</div><div class="it-word">${escapeHtml(it.it)}</div></div></div>`;
+      const tag = it.isCustom ? `<span class="tag-new">NUOVA</span>` : (it.isEdited ? `<span class="tag-edit">MOD</span>` : "");
+      html += `<div class="list-item">
+        <div>
+          <div class="leo-word">${escapeHtml(it.leo)}${tag}${badge}</div>
+          <div class="it-word">${escapeHtml(it.it)}</div>
+        </div>
+        <div class="item-actions">
+          <button class="icon-btn" title="Modifica" onclick="openEditLessico('${it.source}', ${it.ref})">✏️</button>
+          <button class="icon-btn del" title="Elimina" onclick="deleteLessicoItem('${it.source}', ${it.ref})">🗑️</button>
+        </div>
+      </div>`;
     });
     if (mondoMatches.length > 0) {
       html += `<div style="margin-top:10px; font-size:0.8rem; font-weight:700; color:#475569;">Nel Mondo di Leo:</div><div class="chips">`;
       mondoMatches.slice(0, 10).forEach(m => {
-        html += `<span class="chip ${m.isCustom ? 'custom' : ''}">${escapeHtml(m.name)} <span style="opacity:0.65;">(${escapeHtml(m.cat)})</span></span>`;
+        const cls = m.isCustom ? "custom" : (m.isEdited ? "edited" : "");
+        const refArg = m.source === "custom" ? m.ref : `'${jsAttr(m.ref)}'`;
+        html += `<span class="chip ${cls}">${escapeHtml(m.name)} <span style="opacity:0.65;">(${escapeHtml(m.cat)})</span><span class="chip-actions"><button title="Modifica" onclick="openEditMondo('${m.source}', ${refArg})">✏️</button><button title="Elimina" onclick="deleteMondoItem('${m.source}', ${refArg})">×</button></span></span>`;
       });
       html += `</div>`;
     }
@@ -1360,15 +1644,21 @@ function renderLessico() {
     box.innerHTML = `<p class="hint">Nessuna parola trovata.</p>`;
     return;
   }
-  box.innerHTML = all.map(it => `
-    <div class="list-item">
-      <div>
-        <div class="leo-word">${escapeHtml(it.leo)}${it.isCustom ? '<span class="tag-new">NUOVA</span>' : ''}</div>
-        <div class="it-word">${escapeHtml(it.it)}</div>
+  box.innerHTML = all.map(it => {
+    const tag = it.isCustom ? `<span class="tag-new">NUOVA</span>` : (it.isEdited ? `<span class="tag-edit">MOD</span>` : "");
+    return `
+      <div class="list-item">
+        <div>
+          <div class="leo-word">${escapeHtml(it.leo)}${tag}</div>
+          <div class="it-word">${escapeHtml(it.it)}</div>
+        </div>
+        <div class="item-actions">
+          <button class="icon-btn" title="Modifica" onclick="openEditLessico('${it.source}', ${it.ref})">✏️</button>
+          <button class="icon-btn del" title="Elimina" onclick="deleteLessicoItem('${it.source}', ${it.ref})">🗑️</button>
+        </div>
       </div>
-      ${it.isCustom ? `<button class="del-btn" title="Elimina" onclick="deleteCustomLessico(${it.customIdx})">🗑️</button>` : ""}
-    </div>
-  `).join("");
+    `;
+  }).join("");
 }
 
 function renderMondo() {
@@ -1381,11 +1671,9 @@ function renderMondo() {
     if (filtered.length === 0) return;
     html += `<div class="card"><h2>${escapeHtml(g.cat)} <span style="font-size:0.78rem; color:#64748b; font-weight:500;">(${filtered.length})</span></h2><div class="chips">`;
     filtered.forEach(it => {
-      if (it.isCustom) {
-        html += `<span class="chip custom">${escapeHtml(it.name)} <button title="Elimina" onclick="deleteCustomMondo(${it.customIdx})">×</button></span>`;
-      } else {
-        html += `<span class="chip">${escapeHtml(it.name)}</span>`;
-      }
+      const cls = it.isCustom ? "custom" : (it.isEdited ? "edited" : "");
+      const refArg = it.source === "custom" ? it.ref : `'${jsAttr(it.ref)}'`;
+      html += `<span class="chip ${cls}">${escapeHtml(it.name)}<span class="chip-actions"><button title="Modifica" onclick="openEditMondo('${it.source}', ${refArg})">✏️</button><button title="Elimina" onclick="deleteMondoItem('${it.source}', ${refArg})">×</button></span></span>`;
     });
     html += `</div></div>`;
   });
@@ -1423,14 +1711,6 @@ function addLessicoEntry() {
   fb.innerHTML = `<div class="result-box ai">✅ Aggiunta al Lessico: <strong>${escapeHtml(leo)}</strong> → ${escapeHtml(it)}</div>`;
 }
 
-function deleteCustomLessico(idx) {
-  const list = getCustomLessico();
-  list.splice(idx, 1);
-  saveCustomLessico(list);
-  updateHeaderAndBadge();
-  renderLessico();
-}
-
 function addMondoEntry() {
   const cat = document.getElementById("newMondoCat").value;
   const name = document.getElementById("newMondoVal").value.trim();
@@ -1445,14 +1725,6 @@ function addMondoEntry() {
   document.getElementById("newMondoVal").value = "";
   updateHeaderAndBadge();
   fb.innerHTML = `<div class="result-box ai">✅ Aggiunto al Mondo (<strong>${escapeHtml(cat)}</strong>): <strong>${escapeHtml(name)}</strong></div>`;
-}
-
-function deleteCustomMondo(idx) {
-  const list = getCustomMondo();
-  list.splice(idx, 1);
-  saveCustomMondo(list);
-  updateHeaderAndBadge();
-  renderMondo();
 }
 
 function exportForNotebookLM() {
