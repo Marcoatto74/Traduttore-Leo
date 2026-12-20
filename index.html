@@ -104,7 +104,19 @@
   .btn-secondary { background: #e2e8f0; color: var(--text); }
   .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
   .btn-danger { background: var(--danger-bg); color: var(--danger); }
-  .btn-teach { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; width: 100%; margin-top: 10px; }
+  .btn-confirm {
+    background: #16a34a;
+    color: #fff;
+    padding: 9px 12px;
+    font-size: 0.88rem;
+    border-radius: 10px;
+    width: 100%;
+    margin-top: 8px;
+  }
+  .btn-confirm.selected {
+    background: #15803d;
+  }
+  .btn-teach { background: #f8fafc; color: #334155; border: 1px dashed #94a3b8; width: 100%; margin-top: 10px; font-size: 0.88rem; padding: 10px; }
   @keyframes pulse {
     0%, 100% { opacity: 1; }
     50% { opacity: 0.8; }
@@ -137,6 +149,69 @@
   .result-box.ok { background: var(--success-bg); border: 1px solid #bbf7d0; color: var(--success); }
   .result-box.error { background: var(--danger-bg); border: 1px solid #fecaca; color: var(--danger); }
   .result-box.loading { background: #f8fafc; border: 1px solid var(--border); color: var(--muted); }
+
+  .heard-banner {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    color: #1e3a8a;
+    font-size: 0.9rem;
+  }
+  .heard-banner strong { font-size: 1rem; }
+  .options-header {
+    margin: 12px 0 8px;
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: #334155;
+  }
+  .option-card {
+    background: #fff;
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 12px;
+    margin-bottom: 10px;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .option-card.confirmed {
+    border-color: #16a34a;
+    background: #f0fdf4;
+  }
+  .option-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .option-meaning {
+    font-size: 1.08rem;
+    font-weight: 700;
+    color: #0f172a;
+  }
+  .option-leo {
+    font-size: 0.82rem;
+    color: #1d4ed8;
+    font-weight: 600;
+    margin-top: 2px;
+  }
+  .option-reason {
+    font-size: 0.82rem;
+    color: #475569;
+    margin-top: 5px;
+    line-height: 1.4;
+  }
+  .option-kind {
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 3px 7px;
+    border-radius: 999px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .option-kind.lessico { background: #dbeafe; color: #1d4ed8; }
+  .option-kind.frasi { background: #e0f2fe; color: #0369a1; }
+
   .teach-panel {
     margin-top: 10px;
     padding: 14px;
@@ -352,7 +427,7 @@
     <div class="card">
       <div id="apiBadge" class="badge warn">🔑 Chiave API non configurata (tocca ⚙️ API AI)</div>
       <h2>Ascolta Leo (AI multimodale)</h2>
-      <p class="desc">Registra qualche secondo di voce reale o allega un file audio: Gemini analizzerà il suono grezzo con il lessico, le frasi complete, il mondo di Leo e le sue 6 regole fonetiche.</p>
+      <p class="desc">Registra la voce di Leo: l'app ti proporrà diverse <strong>possibili risposte</strong> da leggere a Leo. Quando Leo ti indica quella giusta, premi <strong>✅ È questa!</strong> per salvarla e farla ricordare all'app.</p>
       <div class="row-actions">
         <button id="recordBtn" class="btn btn-primary" onclick="toggleRecording()">🎤 Registra e traduci</button>
         <label for="audioFileInput" class="btn btn-outline" style="margin:0; cursor:pointer; flex:0 0 auto;">📎 Audio</label>
@@ -362,16 +437,18 @@
         <input id="contextInput" type="text" placeholder="Contesto opzionale (es. è in cucina, indica il divano...)">
       </div>
       <audio id="audioPreview" class="audio-preview" controls style="display:none;"></audio>
-      <div id="aiResult" style="display:none;"></div>
 
-      <!-- Pulsante + pannello correzione e apprendimento -->
-      <button id="teachToggleBtn" class="btn btn-teach" style="display:none;" onclick="toggleTeachPanel()">✏️ Correggi e insegna a Leo</button>
+      <div id="aiResult" style="display:none;"></div>
+      <div id="aiOptionsContainer" style="display:none;"></div>
+
+      <!-- Pannello manuale se nessuna delle opzioni proposte è quella giusta -->
+      <button id="teachToggleBtn" class="btn btn-teach" style="display:none;" onclick="toggleTeachPanel()">✍️ Nessuna di queste? Scrivi la risposta giusta</button>
       <div id="teachPanel" class="teach-panel" style="display:none;">
-        <h3>✏️ Correggi e insegna a Leo</h3>
-        <p class="desc">Salva o aggiorna la traduzione corretta su questo telefono. Verrà usata subito nelle prossime registrazioni AI.</p>
+        <h3>✍️ Inserisci la risposta giusta</h3>
+        <p class="desc">Se nessuna delle proposte andava bene, scrivi qui il significato confermato da Leo per salvare la voce in locale.</p>
         <label for="teachLeo">Come la dice Leo</label>
         <input id="teachLeo" type="text" placeholder="es. tatum, no scasce">
-        <label for="teachIt">Traduzione corretta in italiano</label>
+        <label for="teachIt">Traduzione giusta in italiano</label>
         <input id="teachIt" type="text" placeholder="es. camion, non mi piace">
         <div class="segmented" style="margin-top:10px; margin-bottom:10px;">
           <button id="teachTargetLessico" class="active" onclick="setTeachTarget('lessico')">📖 Lessico</button>
@@ -1345,6 +1422,8 @@ let currentAudioBlob = null;
 let currentEditTarget = null;
 let teachTarget = "lessico";
 let lastPerceivedSound = "";
+let lastAiOptions = [];
+let confirmedOptionIdx = -1;
 
 function readJson(key, fallback) {
   try {
@@ -1738,62 +1817,11 @@ function jsAttr(str) {
   return String(str).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
 }
 
-function extractPerceivedSound(text) {
-  if (!text) return "";
-  const m = text.match(/1\.?\s*(?:Suono percepito[^:]*):\s*([^\n]+)/i);
-  if (!m) return "";
-  return m[1].replace(/^[*_"`']+|[*_"`']+$/g, "").trim();
-}
-
-function toggleTeachPanel() {
-  const panel = document.getElementById("teachPanel");
-  const isOpen = panel.style.display === "block";
-  if (isOpen) {
-    closeTeachPanel();
-    return;
-  }
-  const leoInput = document.getElementById("teachLeo");
-  if (!leoInput.value.trim() && lastPerceivedSound) {
-    leoInput.value = lastPerceivedSound;
-  }
-  if (leoInput.value.trim().split(/\s+/).length >= 3) {
-    setTeachTarget("frasi");
-  } else {
-    setTeachTarget("lessico");
-  }
-  panel.style.display = "block";
-  document.getElementById("teachFeedback").style.display = "none";
-  document.getElementById("teachIt").focus();
-}
-
-function closeTeachPanel() {
-  document.getElementById("teachPanel").style.display = "none";
-}
-
-function setTeachTarget(target) {
-  teachTarget = target;
-  document.getElementById("teachTargetLessico").classList.toggle("active", target === "lessico");
-  document.getElementById("teachTargetFrasi").classList.toggle("active", target === "frasi");
-}
-
-function showTeachFeedback(text, type) {
-  const fb = document.getElementById("teachFeedback");
-  fb.className = "result-box " + type;
-  fb.textContent = text;
-  fb.style.display = "block";
-}
-
-function saveTeachCorrection() {
-  const leo = document.getElementById("teachLeo").value.trim();
-  const it = document.getElementById("teachIt").value.trim();
-  if (!leo || !it) {
-    showTeachFeedback("Inserisci sia come la dice Leo sia la traduzione corretta in italiano.", "error");
-    return;
-  }
+function upsertLeoEntry(leo, it, target) {
   const nLeo = normalize(leo);
   let actionLabel = "Aggiunta";
 
-  if (teachTarget === "lessico") {
+  if (target === "lessico") {
     const existing = getAllLessico().find(x => normalize(x.leo) === nLeo);
     if (existing) {
       if (existing.source === "custom") {
@@ -1835,10 +1863,109 @@ function saveTeachCorrection() {
 
   updateHeaderAndBadge();
   runSearch();
+  return actionLabel;
+}
+
+function renderAiOptions(perceived, options) {
+  const container = document.getElementById("aiOptionsContainer");
+  let html = "";
+  if (perceived) {
+    html += `<div class="heard-banner">Suono percepito: <strong>${escapeHtml(perceived)}</strong></div>`;
+  }
+  html += `<div class="options-header">Proponi queste risposte a Leo e tocca quella giusta:</div>`;
+
+  options.forEach((opt, idx) => {
+    const isConfirmed = idx === confirmedOptionIdx;
+    const kind = opt.tipo === "frasi" ? "frasi" : "lessico";
+    const kindLabel = kind === "frasi" ? "💬 Frase" : "📖 Lessico";
+    const btnLabel = isConfirmed ? "✅ Salvata come risposta giusta!" : "✅ È questa!";
+    html += `
+      <div class="option-card ${isConfirmed ? "confirmed" : ""}">
+        <div class="option-top">
+          <div>
+            <div class="option-meaning">${escapeHtml(opt.significato || "")}</div>
+            <div class="option-leo">Suono: ${escapeHtml(opt.leo || perceived || "")}</div>
+          </div>
+          <span class="option-kind ${kind}">${kindLabel}</span>
+        </div>
+        ${opt.spiegazione ? `<div class="option-reason">${escapeHtml(opt.spiegazione)}</div>` : ""}
+        <button class="btn btn-confirm ${isConfirmed ? "selected" : ""}" onclick="confirmAiOption(${idx})">${btnLabel}</button>
+      </div>
+    `;
+  });
+
+  container.innerHTML = html;
+  container.style.display = "block";
+}
+
+function confirmAiOption(idx) {
+  const opt = lastAiOptions[idx];
+  if (!opt) return;
+  const leo = (opt.leo || lastPerceivedSound || "").trim();
+  const it = (opt.significato || "").trim();
+  const target = opt.tipo === "frasi" ? "frasi" : "lessico";
+  if (!leo || !it) return;
+
+  const actionLabel = upsertLeoEntry(leo, it, target);
+  confirmedOptionIdx = idx;
+  renderAiOptions(lastPerceivedSound, lastAiOptions);
+  closeTeachPanel();
+
+  const destLabel = target === "frasi" ? "Frasi complete" : "Lessico";
+  showTeachFeedback(`✅ ${actionLabel} in ${destLabel}: "${leo}" → "${it}". L'app ne terrà conto dalla prossima registrazione!`, "ok");
+}
+
+function toggleTeachPanel() {
+  const panel = document.getElementById("teachPanel");
+  const isOpen = panel.style.display === "block";
+  if (isOpen) {
+    closeTeachPanel();
+    return;
+  }
+  const leoInput = document.getElementById("teachLeo");
+  if (!leoInput.value.trim() && lastPerceivedSound) {
+    leoInput.value = lastPerceivedSound;
+  }
+  if (leoInput.value.trim().split(/\s+/).length >= 3) {
+    setTeachTarget("frasi");
+  } else {
+    setTeachTarget("lessico");
+  }
+  panel.style.display = "block";
+  document.getElementById("teachIt").focus();
+}
+
+function closeTeachPanel() {
+  document.getElementById("teachPanel").style.display = "none";
+}
+
+function setTeachTarget(target) {
+  teachTarget = target;
+  document.getElementById("teachTargetLessico").classList.toggle("active", target === "lessico");
+  document.getElementById("teachTargetFrasi").classList.toggle("active", target === "frasi");
+}
+
+function showTeachFeedback(text, type) {
+  const fb = document.getElementById("teachFeedback");
+  fb.className = "result-box " + type;
+  fb.textContent = text;
+  fb.style.display = "block";
+}
+
+function saveTeachCorrection() {
+  const leo = document.getElementById("teachLeo").value.trim();
+  const it = document.getElementById("teachIt").value.trim();
+  if (!leo || !it) {
+    showTeachFeedback("Inserisci sia come la dice Leo sia la traduzione giusta in italiano.", "error");
+    return;
+  }
+  const actionLabel = upsertLeoEntry(leo, it, teachTarget);
+  confirmedOptionIdx = -1;
+  if (lastAiOptions.length > 0) renderAiOptions(lastPerceivedSound, lastAiOptions);
   closeTeachPanel();
   document.getElementById("teachIt").value = "";
   const destLabel = teachTarget === "frasi" ? "Frasi complete" : "Lessico";
-  showTeachFeedback(`✅ ${actionLabel} in ${destLabel}: "${leo}" → "${it}". Verrà usata subito nelle prossime traduzioni AI!`, "ok");
+  showTeachFeedback(`✅ ${actionLabel} in ${destLabel}: "${leo}" → "${it}". L'app ne terrà conto dalla prossima registrazione!`, "ok");
 }
 
 function runSearch() {
@@ -2160,18 +2287,36 @@ function blobToBase64(blob) {
   });
 }
 
+function parseAiJson(raw) {
+  if (!raw) return null;
+  let cleaned = raw.trim();
+  const fenceMatch = cleaned.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  if (fenceMatch) cleaned = fenceMatch[1].trim();
+  try {
+    const parsed = JSON.parse(cleaned);
+    if (parsed && Array.isArray(parsed.opzioni) && parsed.opzioni.length > 0) {
+      return parsed;
+    }
+  } catch {}
+  return null;
+}
+
 async function analyzeAudioWithGemini(blob) {
   const apiKey = localStorage.getItem(STORAGE_KEYS.apiKey);
   const model = localStorage.getItem(STORAGE_KEYS.model) || DEFAULT_MODEL;
   const extraContext = document.getElementById("contextInput").value.trim();
 
+  document.getElementById("aiOptionsContainer").style.display = "none";
+  document.getElementById("aiOptionsContainer").innerHTML = "";
   document.getElementById("teachToggleBtn").style.display = "none";
   document.getElementById("teachPanel").style.display = "none";
   document.getElementById("teachFeedback").style.display = "none";
   document.getElementById("teachLeo").value = "";
   lastPerceivedSound = "";
+  lastAiOptions = [];
+  confirmedOptionIdx = -1;
 
-  showAiResult("⏳ Ascolto e decifro la voce di Leo con " + model + "...", "loading");
+  showAiResult("⏳ Ascolto la voce di Leo e preparo le possibili risposte con " + model + "...", "loading");
 
   try {
     const base64Audio = await blobToBase64(blob);
@@ -2203,10 +2348,20 @@ ${mondoText}
 
 ${extraContext ? "CONTESTO EXTRA FORNITO DAL GENITORE: " + extraContext : ""}
 
-Rispondi in italiano in modo chiaro, breve e pratico usando esattamente questa struttura:
-1. Suono percepito: <scrivi solo il suono trascritto all'italiana>
-2. Traduzione più probabile: <traduzione>
-3. Spiegazione/alternative: <breve nota su corrispondenza col lessico, frasi complete o regola fonetica>`;
+Proponi da 3 a 5 possibili interpretazioni ordinate dalla più probabile alla meno probabile, così il genitore può leggerle a Leo e fargli scegliere quella giusta.
+Rispondi ESCLUSIVAMENTE con un oggetto JSON valido con questa esatta struttura (senza testo fuori dal JSON):
+{
+  "suono_percepito": "trascrizione letterale all'italiana di ciò che hai sentito",
+  "opzioni": [
+    {
+      "leo": "trascrizione del suono o frase come la dice Leo",
+      "significato": "possibile traduzione in italiano",
+      "tipo": "lessico",
+      "spiegazione": "breve motivo (es. corrispondenza nel lessico, mondo o regola fonetica)"
+    }
+  ]
+}
+Usa "tipo": "frasi" se la risposta è una frase completa o un'espressione di più parole, altrimenti "tipo": "lessico".`;
 
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
     const resp = await fetch(url, {
@@ -2218,7 +2373,10 @@ Rispondi in italiano in modo chiaro, breve e pratico usando esattamente questa s
             { text: prompt },
             { inlineData: { mimeType, data: base64Audio } }
           ]
-        }]
+        }],
+        generationConfig: {
+          responseMimeType: "application/json"
+        }
       })
     });
 
@@ -2233,10 +2391,19 @@ Rispondi in italiano in modo chiaro, breve e pratico usando esattamente questa s
       showAiResult("Risposta vuota dal modello. Prova a registrare di nuovo avvicinando leggermente il telefono.", "error");
       return;
     }
-    showAiResult(answer, "ai");
-    lastPerceivedSound = extractPerceivedSound(answer);
-    document.getElementById("teachLeo").value = lastPerceivedSound;
-    document.getElementById("teachToggleBtn").style.display = "inline-flex";
+
+    const parsed = parseAiJson(answer);
+    if (parsed) {
+      document.getElementById("aiResult").style.display = "none";
+      lastPerceivedSound = (parsed.suono_percepito || "").trim();
+      lastAiOptions = parsed.opzioni.slice(0, 5);
+      document.getElementById("teachLeo").value = lastPerceivedSound;
+      renderAiOptions(lastPerceivedSound, lastAiOptions);
+      document.getElementById("teachToggleBtn").style.display = "inline-flex";
+    } else {
+      showAiResult(answer, "ai");
+      document.getElementById("teachToggleBtn").style.display = "inline-flex";
+    }
   } catch (err) {
     showAiResult("Errore di rete o elaborazione: " + (err.message || err), "error");
   }
